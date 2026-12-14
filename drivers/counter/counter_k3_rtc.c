@@ -86,12 +86,12 @@ static int k3_rtc_fence(const struct device *dev)
 	struct k3_rtc_counter_data *data = DEV_DATA(dev);
 
 	/* Add slight delay in order to wait for register writes to sync */
-	k_usleep(data->sync_timeout_us);
-	int timeout = WAIT_FOR((rtc_regs->SYNCPEND & RTC_SYNCPEND_STATUS_MASK) != 0,
+	k_busy_wait(data->sync_timeout_us);
+	int timeout = WAIT_FOR((rtc_regs->SYNCPEND & RTC_SYNCPEND_STATUS_MASK) == 0,
 				data->sync_timeout_us,
 				k_busy_wait(1));
 
-	return timeout;
+	return timeout ? 0 : -ETIMEDOUT;
 }
 
 static int k3_rtc_unlock_status(k3_rtc_regs_t *rtc_regs)
@@ -500,7 +500,7 @@ static DEVICE_API(counter, k3_counter_api) = {
 		irq_enable(DT_INST_IRQN(i));						\
 	}										\
 	static struct k3_rtc_counter_data k3_counter_data_##i = {};			\
-	static struct k3_rtc_counter_cfg k3_counter_cfg_##i = {				\
+	static const struct k3_rtc_counter_cfg k3_counter_cfg_##i = {			\
 		.counter_info =								\
 			{								\
 				.freq = 1,						\

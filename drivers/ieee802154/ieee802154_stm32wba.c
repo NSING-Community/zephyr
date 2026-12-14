@@ -18,6 +18,7 @@
 #include <zephyr/net/net_if.h>
 #include <zephyr/net/net_pkt.h>
 #include <zephyr/sys/byteorder.h>
+#include <zephyr/drivers/clock_control/stm32_clock_control.h>
 
 #if defined(CONFIG_NET_L2_OPENTHREAD)
 #include <zephyr/net/openthread.h>
@@ -54,9 +55,6 @@ LOG_MODULE_REGISTER(LOG_MODULE_NAME, LOG_LEVEL);
 #define STM32WBA_MAC_KEY_CURR_INDEX     1
 #define STM32WBA_MAC_KEY_NEXT_INDEX     2
 #endif /* SUPPORT_RADIO_SECURITY_OT_1_2 */
-
-extern uint32_t llhwc_cmn_is_dp_slp_enabled(void);
-extern bool standby_entered;
 
 static struct stm32wba_802154_data_t stm32wba_802154_data;
 static volatile bool stm32wba_tx_wait_pending;
@@ -382,6 +380,8 @@ static enum ieee802154_hw_caps stm32wba_802154_get_capabilities(const struct dev
 
 static int stm32wba_802154_cca(const struct device *dev)
 {
+	DEVICE_DT_INST_ASSUME_ANY(dev);
+
 	struct stm32wba_802154_data_t *stm32wba_radio = dev->data;
 
 	if (stm32wba_802154_ral_cca() != STM32WBA_802154_RAL_ERROR_NONE) {
@@ -579,6 +579,8 @@ static int stm32wba_802154_tx(const struct device *dev,
 			      struct net_pkt *pkt,
 			      struct net_buf *frag)
 {
+	DEVICE_DT_INST_ASSUME_ANY(dev);
+
 	uint8_t payload_len = frag->len + IEEE802154_FCS_LENGTH;
 	uint8_t *payload = frag->data;
 	stm32wba_802154_ral_error_t err;
@@ -1154,35 +1156,23 @@ static void stm32wba_802154_energy_scan_done(int8_t ed_result)
 #ifdef CONFIG_PM_DEVICE
 static int radio_pm_action(const struct device *dev, enum pm_device_action action)
 {
+	const struct device *const clk = DEVICE_DT_GET(STM32_CLOCK_CONTROL_NODE);
+	static const struct stm32_pclken radio_clk[] =
+		STM32_DT_CLOCKS(DT_PARENT(DT_DRV_INST(0)));
 	switch (action) {
 	case PM_DEVICE_ACTION_RESUME:
-		LL_AHB5_GRP1_EnableClock(LL_AHB5_GRP1_PERIPH_RADIO);
+		if (clock_control_on(clk, (clock_control_subsys_t) &radio_clk[0]) != 0) {
+			LOG_ERR("clock op failed");
+			return -EIO;
+		}
 #if defined(CONFIG_PM_S2RAM)
-		if (standby_entered) {
-			/* Restore NVIC configuration for radio */
-			link_layer_register_isr();
-		}
-		if (ll_sys_dp_slp_exit() != LL_SYS_OK) {
-			LOG_ERR("Failed to exit low-power sleep mode");
-		}
+		stm32wba_radio_pm_resume();
 #endif /* CONFIG_PM_S2RAM */
 		LINKLAYER_PLAT_NotifyWFIExit();
 		break;
 	case PM_DEVICE_ACTION_SUSPEND:
 #if defined(CONFIG_PM_S2RAM)
-		if (ll_sys_dp_slp_get_state() == LL_SYS_DP_SLP_DISABLED) {
-			uint64_t next_radio_evt;
-			enum pm_state state = pm_state_next_get(_current_cpu->id)->state;
-
-			if (state == PM_STATE_SUSPEND_TO_RAM) {
-				next_radio_evt = os_timer_get_earliest_time();
-				if (next_radio_evt > CFG_LPM_STDBY_WAKEUP_TIME) {
-					/* No event in a "near" futur */
-					next_radio_evt -= CFG_LPM_STDBY_WAKEUP_TIME;
-					ll_sys_dp_slp_enter(next_radio_evt);
-				}
-			}
-		}
+		stm32wba_radio_pm_suspend();
 #endif /* CONFIG_PM_S2RAM */
 		LINKLAYER_PLAT_NotifyWFIEnter();
 		break;
@@ -1196,7 +1186,7 @@ static int radio_pm_action(const struct device *dev, enum pm_device_action actio
 PM_DEVICE_DT_INST_DEFINE(0, radio_pm_action);
 #endif /* CONFIG_PM_DEVICE */
 
-static const struct ieee802154_radio_api stm32wba_802154_radio_api = {
+static DEVICE_API(ieee802154_radio, stm32wba_802154_radio_api) = {
 	.iface_api.init = stm32wba_802154_iface_init,
 	.get_capabilities = stm32wba_802154_get_capabilities,
 	.cca = stm32wba_802154_cca,

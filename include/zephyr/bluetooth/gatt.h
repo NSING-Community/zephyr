@@ -17,7 +17,7 @@
  *          information, see @ref bt_gatt_client and @ref bt_gatt_server.
  * @defgroup bt_gatt Generic Attribute Profile (GATT)
  * @since 1.0
- * @version 1.0.2
+ * @version 2.1.1
  * @ingroup bluetooth
  * @{
  */
@@ -110,14 +110,30 @@ enum bt_gatt_perm {
 	/** @brief Attribute read permission with LE Secure Connection encryption.
 	 *
 	 *  If set, requires that LE Secure Connections is used for read access.
+	 *  The LE GATT Security Levels characteristic
+	 *  (@kconfig{CONFIG_BT_GAP_LE_GATT_SECURITY_LEVELS}) reports this as LE security
+	 *  mode 1 level 4, the lowest level that implies LE Secure Connections.
 	 */
 	BT_GATT_PERM_READ_LESC = BIT(7),
 
 	/** @brief Attribute write permission with LE Secure Connection encryption.
 	 *
 	 *  If set, requires that LE Secure Connections is used for write access.
+	 *  The LE GATT Security Levels characteristic
+	 *  (@kconfig{CONFIG_BT_GAP_LE_GATT_SECURITY_LEVELS}) reports this as LE security
+	 *  mode 1 level 4, the lowest level that implies LE Secure Connections.
 	 */
 	BT_GATT_PERM_WRITE_LESC = BIT(8),
+
+	/** @brief Attribute encryption and authentication permissions are met by a TAK.
+	 *
+	 *  If set, a link encrypted with a Transient Application Key satisfies the
+	 *  encryption, authentication and LE Secure Connections permissions of the
+	 *  attribute. Without it such a link is refused where one of them is set.
+	 *  The permission does not tell which application supplied the key: a profile
+	 *  that has to can check the connection in a @ref bt_gatt_authorization_cb.
+	 */
+	BT_GATT_PERM_TAK = BIT(9),
 };
 
 /**
@@ -403,6 +419,25 @@ struct bt_gatt_include {
 	uint16_t end_handle;
 };
 
+/** Outcome of an Execute Write Request, see @ref bt_gatt_cb.execute_write_ended */
+enum bt_gatt_execute_write_outcome {
+	/** All the prepared values were written. */
+	BT_GATT_EXECUTE_WRITE_WRITTEN,
+	/** The client cancelled the prepared values, so none was written. */
+	BT_GATT_EXECUTE_WRITE_CANCELLED,
+	/** Writing a value failed and the values after it were discarded
+	 *  (Core Specification 7.0 Vol 3 Part F 3.4.6.3).
+	 *
+	 *  Any error of the write step fails it: an invalid offset or length
+	 *  when the values are put together, the permissions, the
+	 *  authorization, a missing attribute, Database Out Of Sync, or an
+	 *  error or a wrong length returned by the write method. The values
+	 *  before it stay written, and a write method that returned an error
+	 *  may already have changed its attribute.
+	 */
+	BT_GATT_EXECUTE_WRITE_FAILED,
+};
+
 /** @brief GATT callback structure. */
 struct bt_gatt_cb {
 	/** @brief The maximum ATT MTU on a connection has changed.
@@ -415,6 +450,30 @@ struct bt_gatt_cb {
 	 *  @param rx Updated RX ATT MTU.
 	 */
 	void (*att_mtu_updated)(struct bt_conn *conn, uint16_t tx, uint16_t rx);
+
+	/** @brief An Execute Write Request of the client ended.
+	 *
+	 *  Called once for each Execute Write Request of a client that had
+	 *  prepared values with Prepare Write Requests, which needs
+	 *  @kconfig{CONFIG_BT_ATT_PREPARE_COUNT}, after the host has written or
+	 *  discarded the values and before it responds. An application that
+	 *  keeps a copy of the prepared values learns here what became of them.
+	 *
+	 *  It only reports the outcome: the response is already decided. To fail
+	 *  the request, the write method returns an error when it is called with
+	 *  @ref BT_GATT_WRITE_FLAG_EXECUTE.
+	 *
+	 *  It is not called for an Execute Write Request with no prepared
+	 *  values, or when the connection is lost, see
+	 *  @ref bt_conn_cb.disconnected.
+	 *
+	 *  @param conn    Connection object.
+	 *  @param outcome What became of the prepared values.
+	 *  @param att_err ATT error code of the Error Response for
+	 *                 @ref BT_GATT_EXECUTE_WRITE_FAILED, 0 otherwise.
+	 */
+	void (*execute_write_ended)(struct bt_conn *conn,
+				    enum bt_gatt_execute_write_outcome outcome, uint8_t att_err);
 
 	/** @cond INTERNAL_HIDDEN
 	 *  Field used for list handling.
@@ -494,14 +553,6 @@ struct bt_gatt_authorization_cb {
  * If set, permits indications of a Characteristic Value with acknowledgment.
  */
 #define BT_GATT_CHRC_INDICATE			0x20
-/**
- *  @brief Characteristic Authenticated Signed Writes property.
- *
- *  @deprecated  This API is deprecated.
- *
- *  If set, permits signed writes to the Characteristic Value.
- */
-#define BT_GATT_CHRC_AUTH			0x40 __DEPRECATED_MACRO
 /**
  *  @brief Characteristic Extended Properties property.
  *
@@ -1404,6 +1455,13 @@ ssize_t bt_gatt_attr_read_cpf(struct bt_conn *conn,
 
 /** @brief Notification complete result callback.
  *
+ *  Runs once a notification or Write Without Response has been sent.
+ *
+ *  The callback does not run if the PDU is dropped before it is sent, for
+ *  example if the connection is lost while PDUs are still queued. If the
+ *  callback releases a resource, also release it in
+ *  @ref bt_conn_cb.disconnected in case the callback never runs.
+ *
  *  @param conn Connection object.
  *  @param user_data Data passed in by the user.
  */
@@ -1444,7 +1502,8 @@ struct bt_gatt_notify_params {
  *
  *  This function works in the same way as @ref bt_gatt_notify.
  *  With the addition that after sending the notification the
- *  callback function will be called.
+ *  callback function will be called. The callback is not called if the
+ *  connection is lost first, see @ref bt_gatt_complete_func_t.
  *
  *  The callback runs in a thread context, never in an ISR; see
  *  @rstref{Callback execution contexts <bluetooth_callback_contexts>}.
@@ -1785,6 +1844,9 @@ struct bt_gatt_exchange_params {
  *  by @kconfig{CONFIG_BT_ATT_TX_COUNT}.
  *
  *  @retval -EALREADY The MTU exchange procedure has been already performed.
+ *
+ *  @retval -ENOTSUP @p conn is not an LE connection. On BR/EDR the ATT_MTU is
+ *  negotiated by L2CAP configuration.
  */
 int bt_gatt_exchange_mtu(struct bt_conn *conn,
 			 struct bt_gatt_exchange_params *params);
@@ -2157,7 +2219,8 @@ int bt_gatt_write(struct bt_conn *conn, struct bt_gatt_write_params *params);
  *
  *  This function works in the same way as @ref bt_gatt_write_without_response.
  *  With the addition that after sending the write the callback function will be
- *  called.
+ *  called. The callback is not called if the connection is lost first, see
+ *  @ref bt_gatt_complete_func_t.
  *
  *  The callback runs in a thread context, never in an ISR; see
  *  @rstref{Callback execution contexts <bluetooth_callback_contexts>}.
@@ -2168,11 +2231,15 @@ int bt_gatt_write(struct bt_conn *conn, struct bt_gatt_write_params *params);
  *  @param handle Attribute handle.
  *  @param data Data to be written.
  *  @param length Data length.
- *  @param sign Whether to sign data.
+ *  @param sign Must be false unless the connection is encrypted, since data
+ *  signing was removed in Bluetooth Core Specification 6.3. Has no effect on
+ *  an encrypted connection.
  *  @param func Transmission complete callback.
  *  @param user_data User data to be passed back to callback.
  *
  *  @retval 0 Successfully queued request.
+ *
+ *  @retval -ENOTSUP Signing requested on a connection that is not encrypted.
  *
  *  @retval -ENOMEM ATT request queue is full and blocking would cause deadlock.
  *  Allow a pending request to resolve before retrying, or call this function
@@ -2193,9 +2260,13 @@ int bt_gatt_write_without_response_cb(struct bt_conn *conn, uint16_t handle,
  *  @param handle Attribute handle.
  *  @param data Data to be written.
  *  @param length Data length.
- *  @param sign Whether to sign data.
+ *  @param sign Must be false unless the connection is encrypted, since data
+ *  signing was removed in Bluetooth Core Specification 6.3. Has no effect on
+ *  an encrypted connection.
  *
  *  @retval 0 Successfully queued request.
+ *
+ *  @retval -ENOTSUP Signing requested on a connection that is not encrypted.
  *
  *  @retval -ENOMEM ATT request queue is full and blocking would cause deadlock.
  *  Allow a pending request to resolve before retrying, or call this function

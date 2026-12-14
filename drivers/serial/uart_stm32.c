@@ -230,6 +230,45 @@ static __maybe_unused void uart_stm32_rx_wakeup_lock_put(const struct device *de
 		uart_stm32_pm_policy_state_lock_put_unconditional();
 	}
 }
+
+/*
+ * The IDLE and RTO interrupts that end a reception can't wake the SoC from
+ * STOP, so the RX wake lock must be held from the first received byte. The
+ * WKUP interrupt only covers a reception that starts while the SoC is in
+ * STOP; arm RXNE as a one-shot start-of-reception interrupt for a reception
+ * that starts while the SoC is awake.
+ */
+static __maybe_unused void uart_stm32_rx_start_irq_arm(const struct device *dev)
+{
+	const struct uart_stm32_config *config = dev->config;
+	struct uart_stm32_data *data = dev->data;
+
+	if (config->wakeup_source && data->dma_rx.enabled) {
+		ll_usart_irq_rx_enable(config->usart);
+	}
+}
+
+/*
+ * DMA drains the receive register, so RXNE may already be clear by the time
+ * the ISR runs. Also look at the DMA position. If neither shows new data,
+ * the caller leaves RXNE armed and the next byte triggers it again.
+ */
+static __maybe_unused bool uart_stm32_rx_started(const struct device *dev)
+{
+	const struct uart_stm32_config *config = dev->config;
+	struct uart_stm32_data *data = dev->data;
+	struct dma_status stat;
+
+	if (ll_usart_is_active_rxne(config->usart)) {
+		return true;
+	}
+
+	if (dma_get_status(data->dma_rx.dma_dev, data->dma_rx.dma_channel, &stat) != 0) {
+		return false;
+	}
+
+	return (data->dma_rx.buffer_length - stat.pending_length) != data->dma_rx.offset;
+}
 #endif /* CONFIG_UART_ASYNC_API */
 #endif /* CONFIG_PM */
 
@@ -313,14 +352,30 @@ static inline int uart_stm32_set_baudrate(const struct device *dev, uint32_t bau
 #endif
 							       baud_rate);
 		/* BRR holds USARTDIV in 16 bits */
-		if (usartdiv < 16 || usartdiv > UINT16_MAX) {
+		bool valid = IN_RANGE(usartdiv, 16, UINT16_MAX);
+
+#ifdef USART_CR1_OVER8
+		uint32_t oversampling = LL_USART_OVERSAMPLING_16;
+
+		/*
+		 * Oversampling by 8 doubles the maximum baud rate to fCK / 8, at the cost of a
+		 * lower tolerance to clock deviations. Only use it if oversampling by 16 can not
+		 * reach the baud rate. usartdiv is rounded on some series, so the limit of
+		 * oversampling by 8 is checked against the exact ratio.
+		 */
+		if ((usartdiv < 16) && ((uint64_t)clock_rate >= ((uint64_t)baud_rate * 8U))) {
+			oversampling = LL_USART_OVERSAMPLING_8;
+			valid = true;
+		}
+#endif
+
+		if (!valid) {
 			LOG_ERR("Unable to set %s to %d", dev->name, baud_rate);
 			return -EINVAL;
 		}
 
 #ifdef USART_CR1_OVER8
-		LL_USART_SetOverSampling(usart,
-					 LL_USART_OVERSAMPLING_16);
+		LL_USART_SetOverSampling(usart, oversampling);
 #endif
 
 		LL_USART_SetBaudRate(usart,
@@ -329,7 +384,7 @@ static inline int uart_stm32_set_baudrate(const struct device *dev, uint32_t bau
 				     LL_USART_PRESCALER_DIV1,
 #endif
 #ifdef USART_CR1_OVER8
-				     LL_USART_OVERSAMPLING_16,
+				     oversampling,
 #endif
 				     baud_rate);
 		/* Check BRR is greater than or equal to 16d */
@@ -522,14 +577,14 @@ static inline uint32_t uart_stm32_cfg2ll_databits(enum uart_config_data_bits db,
 {
 	switch (db) {
 /* Some MCU's don't support 7B or 9B datawidth */
-#ifdef STM32_USART_DATAWIDTH_7_BIT
 	case UART_CFG_DATA_BITS_7:
+#ifdef STM32_USART_DATAWIDTH_7_BIT
 		if (p == UART_CFG_PARITY_NONE) {
 			return STM32_USART_DATAWIDTH_7_BIT;
-		} else {
-			return STM32_USART_DATAWIDTH_8_BIT;
 		}
 #endif	/* STM32_USART_DATAWIDTH_7_BIT */
+		/* 7 data bits + parity fit in an 8-bit word on every STM32 */
+		return STM32_USART_DATAWIDTH_8_BIT;
 #ifdef STM32_USART_DATAWIDTH_9_BIT
 	case UART_CFG_DATA_BITS_9:
 		return STM32_USART_DATAWIDTH_9_BIT;
@@ -1495,6 +1550,14 @@ static void uart_stm32_isr(const struct device *dev)
 	}
 #endif /* CONFIG_UART_INTERRUPT_DRIVEN */
 
+#ifdef CONFIG_PM
+	/* Start of reception while awake. Don't touch the data, DMA owns it. */
+	if (data->dma_rx.enabled && ll_usart_is_enabled_rxne(usart) && uart_stm32_rx_started(dev)) {
+		ll_usart_irq_rx_disable(usart);
+		uart_stm32_rx_wakeup_lock_get(dev);
+	}
+#endif
+
 	if (LL_USART_IsEnabledIT_IDLE(usart) && LL_USART_IsActiveFlag_IDLE(usart)) {
 
 		LL_USART_ClearFlag_IDLE(usart);
@@ -1504,6 +1567,8 @@ static void uart_stm32_isr(const struct device *dev)
 #ifdef CONFIG_PM
 		/* Allow SoC to enter STOP mode now that RX is IDLE */
 		uart_stm32_rx_wakeup_lock_put(dev);
+		/* Re-arm before the flush: its callback may disable RX */
+		uart_stm32_rx_start_irq_arm(dev);
 #endif
 
 		if (data->dma_rx.timeout == 0) {
@@ -1537,6 +1602,8 @@ static void uart_stm32_isr(const struct device *dev)
 #ifdef CONFIG_PM
 		/* Allow SoC to enter STOP mode now that RX has timed out */
 		uart_stm32_rx_wakeup_lock_put(dev);
+		/* Re-arm before the flush: its callback may disable RX */
+		uart_stm32_rx_start_irq_arm(dev);
 #endif
 		uart_stm32_dma_rx_flush(dev);
 #endif /* HAS_RTO */
@@ -1658,6 +1725,12 @@ static int uart_stm32_async_rx_disable(const struct device *dev)
 	/* Disable error interrupt to prevent spurious ISRs when async RX is disabled */
 	LL_USART_DisableIT_ERROR(usart);
 
+	ll_usart_irq_rx_disable(usart);
+#ifdef CONFIG_PM
+	/* RX stopped before IDLE/RTO fired, e.g. mid-frame */
+	uart_stm32_rx_wakeup_lock_put(dev);
+#endif
+
 	uart_stm32_dma_rx_flush(dev);
 
 	async_evt_rx_buf_release(data);
@@ -1723,8 +1796,6 @@ void uart_stm32_dma_tx_cb(const struct device *dma_dev, void *user_data,
 
 static void uart_stm32_dma_replace_buffer(const struct device *dev)
 {
-	const struct uart_stm32_config *config = dev->config;
-	USART_TypeDef *usart = config->usart;
 	struct uart_stm32_data *data = dev->data;
 
 	/* Replace the buffer and reload the DMA */
@@ -1747,7 +1818,9 @@ static void uart_stm32_dma_replace_buffer(const struct device *dev)
 
 	dma_start(data->dma_rx.dma_dev, data->dma_rx.dma_channel);
 
-	LL_USART_ClearFlag_IDLE(usart);
+	/* Keep IDLE pending: it may be the only event left to report bytes
+	 * already received in the new buffer.
+	 */
 
 	/* Request next buffer */
 	async_evt_rx_buf_request(data);
@@ -2052,6 +2125,10 @@ static int uart_stm32_async_rx_enable(const struct device *dev,
 
 	set_timeout_itr(usart, data->uart_cfg->baudrate, timeout);
 
+#ifdef CONFIG_PM
+	uart_stm32_rx_start_irq_arm(dev);
+#endif
+
 	LL_USART_EnableIT_ERROR(usart);
 
 	/* Request next buffer */
@@ -2079,15 +2156,25 @@ static int uart_stm32_async_tx_abort(const struct device *dev)
 	}
 
 	(void)k_work_cancel_delayable(&data->dma_tx.timeout_work);
+
+	/*
+	 * Halt the DMA before reading the remaining length. Otherwise, data moved to the
+	 * USART between reading the length and stopping the DMA is sent but not reported.
+	 */
+#if DT_HAS_COMPAT_STATUS_OKAY(st_stm32u5_dma)
+	dma_suspend(data->dma_tx.dma_dev, data->dma_tx.dma_channel);
+#else
+	dma_stop(data->dma_tx.dma_dev, data->dma_tx.dma_channel);
+#endif
+
 	if (!dma_get_status(data->dma_tx.dma_dev,
 				data->dma_tx.dma_channel, &stat)) {
 		data->dma_tx.counter = tx_buffer_length - stat.pending_length;
 	}
 
 #if DT_HAS_COMPAT_STATUS_OKAY(st_stm32u5_dma)
-	dma_suspend(data->dma_tx.dma_dev, data->dma_tx.dma_channel);
-#endif
 	dma_stop(data->dma_tx.dma_dev, data->dma_tx.dma_channel);
+#endif
 	async_evt_tx_abort(data);
 
 	return 0;
@@ -2549,25 +2636,39 @@ static int uart_stm32_init(const struct device *dev)
 }
 
 #ifdef CONFIG_PM_DEVICE
-static void uart_stm32_suspend_setup(const struct device *dev)
+static int uart_stm32_suspend_setup(const struct device *dev)
 {
 	const struct uart_stm32_config *config = dev->config;
 	USART_TypeDef *usart = config->usart;
 
 #ifdef USART_ISR_BUSY
 	/* Make sure that no USART transfer is on-going */
-	while (LL_USART_IsActiveFlag_BUSY(usart) == 1) {
+	if (!WAIT_FOR(LL_USART_IsActiveFlag_BUSY(usart) == 0, CONFIG_UART_STM32_SUSPEND_TIMEOUT_US,
+		      NULL)) {
+		LOG_ERR("%s: receiver busy, not suspending", dev->name);
+		return -EBUSY;
 	}
 #endif
-	while (LL_USART_IsActiveFlag_TC(usart) == 0) {
+
+	if (!WAIT_FOR(LL_USART_IsActiveFlag_TC(usart) == 1, CONFIG_UART_STM32_SUSPEND_TIMEOUT_US,
+		      NULL)) {
+		LOG_ERR("%s: transmission not complete, not suspending", dev->name);
+		return -EBUSY;
 	}
+
 #ifdef USART_ISR_REACK
 	/* Make sure that USART is ready for reception */
-	while (LL_USART_IsActiveFlag_REACK(usart) == 0) {
+	if (!WAIT_FOR(LL_USART_IsActiveFlag_REACK(usart) == 1, CONFIG_UART_STM32_SUSPEND_TIMEOUT_US,
+		      NULL)) {
+		LOG_ERR("%s: receiver not enabled, not suspending", dev->name);
+		return -EBUSY;
 	}
 #endif
+
 	/* Clear OVERRUN flag */
 	LL_USART_ClearFlag_ORE(usart);
+
+	return 0;
 }
 
 static int uart_stm32_pm_action(const struct device *dev, enum pm_device_action action)
@@ -2614,7 +2715,11 @@ static int uart_stm32_pm_action(const struct device *dev, enum pm_device_action 
 		}
 		break;
 	case PM_DEVICE_ACTION_SUSPEND:
-		uart_stm32_suspend_setup(dev);
+		err = uart_stm32_suspend_setup(dev);
+		if (err < 0) {
+			return err;
+		}
+
 		/* Stop device clock. Note: fixed clocks are not handled yet. */
 		err = clock_control_off(config->clock, (clock_control_subsys_t)&config->pclken[0]);
 		if (err < 0) {
@@ -2645,7 +2750,7 @@ static int uart_stm32_pm_action(const struct device *dev, enum pm_device_action 
 
 #ifdef CONFIG_UART_ASYNC_API
 /* src_dev and dest_dev should be 'MEMORY' or 'PERIPHERAL'. */
-#define UART_DMA_CHANNEL_INIT(index, dir, dir_cap, src_dev, dest_dev)	\
+#define UART_DMA_CHANNEL_INIT(index, dir, src_dev, dest_dev)	        \
 	.dma_dev = DEVICE_DT_GET(STM32_DT_INST_DMA_CTLR(index, dir)),	\
 	.dma_channel = DT_INST_DMAS_CELL_BY_NAME(index, dir, channel),	\
 	.dma_cfg = {							\
@@ -2718,14 +2823,14 @@ static int uart_stm32_pm_action(const struct device *dev, enum pm_device_action 
 #endif /* CONFIG_UART_INTERRUPT_DRIVEN || CONFIG_UART_ASYNC_API || CONFIG_PM */
 
 #ifdef CONFIG_UART_ASYNC_API
-#define UART_DMA_CHANNEL(index, dir, DIR, src, dest)				\
+#define UART_DMA_CHANNEL(index, dir, src, dest)					\
 	.dma_##dir = {								\
 		COND_CODE_1(DT_INST_DMAS_HAS_NAME(index, dir),			\
-			 (UART_DMA_CHANNEL_INIT(index, dir, DIR, src, dest)),	\
+			 (UART_DMA_CHANNEL_INIT(index, dir, src, dest)),	\
 			 (NULL))						\
 	},
 #else
-#define UART_DMA_CHANNEL(index, dir, DIR, src, dest)
+#define UART_DMA_CHANNEL(index, dir, src, dest)
 #endif
 
 #ifdef CONFIG_PM
@@ -2869,8 +2974,8 @@ static int uart_stm32_pm_action(const struct device *dev, enum pm_device_action 
 										\
 	static struct uart_stm32_data uart_stm32_data_##index = {		\
 		.uart_cfg = &uart_cfg_##index,					\
-		UART_DMA_CHANNEL(index, rx, RX, PERIPHERAL, MEMORY)		\
-		UART_DMA_CHANNEL(index, tx, TX, MEMORY, PERIPHERAL)		\
+		UART_DMA_CHANNEL(index, rx, PERIPHERAL, MEMORY)			\
+		UART_DMA_CHANNEL(index, tx, MEMORY, PERIPHERAL)			\
 	};									\
 										\
 	PM_DEVICE_DT_INST_DEFINE(index, uart_stm32_pm_action);			\

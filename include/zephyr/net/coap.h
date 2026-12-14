@@ -1252,6 +1252,10 @@ struct coap_reply *coap_reply_next_unused(
  * retransmissions related to that response by calling
  * coap_pending_clear().
  *
+ * @note Only the message ID is matched. Unless the socket is connected to
+ * a single peer, use coap_pending_received_from(), which also checks where
+ * the response came from.
+ *
  * @param response The received response
  * @param pendings Pointer to the array of #coap_pending structures
  * @param len Size of the array of #coap_pending structures
@@ -1261,6 +1265,28 @@ struct coap_reply *coap_reply_next_unused(
  */
 struct coap_pending *coap_pending_received(
 	const struct coap_packet *response,
+	struct coap_pending *pendings, size_t len);
+
+/**
+ * @brief After a message is received from a peer, returns the pending
+ * message it acknowledges or rejects, if any.
+ *
+ * A pending message matches when the message ID is the same and the
+ * received message comes from the endpoint the pending message was sent
+ * to, as RFC 7252 section 4.4 requires. User has to clear the pending
+ * retransmissions by calling coap_pending_clear().
+ *
+ * @param response The received message
+ * @param from Address the message was received from
+ * @param pendings Pointer to the array of #coap_pending structures
+ * @param len Size of the array of #coap_pending structures
+ *
+ * @return pointer to the associated #coap_pending structure, NULL in
+ * case none could be found.
+ */
+struct coap_pending *coap_pending_received_from(
+	const struct coap_packet *response,
+	const struct net_sockaddr *from,
 	struct coap_pending *pendings, size_t len);
 
 /**
@@ -1388,13 +1414,21 @@ void coap_set_transmission_parameters(const struct coap_transmission_parameters 
  *
  * Currently checks for:
  * - OSCORE option (9) when CONFIG_COAP_OSCORE is not enabled
+ * - In a request, a critical option defined by @rfc{7252}, @rfc{7959} or
+ *   @rfc{8613} with a value length outside its defined range, which
+ *   @rfc{7252,section-5.4.3} requires to be treated like an unrecognized option
+ * - A critical option defined by those RFCs that is not repeatable and occurs
+ *   more than once, which @rfc{7252,section-5.4.5} requires to be treated
+ *   like an unrecognized option
  *
  * @param cpkt Parsed CoAP packet to check
  * @param opt Pointer to store the option number of the first unsupported critical option found
  *
  * @retval 0 No unsupported critical options found
  * @retval -ENOTSUP Unsupported critical option found, option number stored in *opt
- * @retval -EINVAL Invalid input parameters
+ * @retval -EINVAL
+ *     - Invalid input parameters.
+ *     - Malformed option in the packet.
  */
 int coap_check_unsupported_critical_options(const struct coap_packet *cpkt, uint16_t *opt);
 

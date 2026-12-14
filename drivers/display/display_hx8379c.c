@@ -102,6 +102,12 @@ static int hx8379c_blanking_off(const struct device *dev)
 	return 0;
 }
 
+static const pixel_format_t hx8379c_supported_pixel_formats[] = {
+	PIXEL_FORMAT_RGB_565,
+	PIXEL_FORMAT_RGB_888,
+	0,
+};
+
 static void hx8379c_get_capabilities(const struct device *dev,
 				     struct display_capabilities *capabilities)
 {
@@ -109,14 +115,21 @@ static void hx8379c_get_capabilities(const struct device *dev,
 
 	capabilities->x_resolution = config->panel_width;
 	capabilities->y_resolution = config->panel_height;
-	capabilities->supported_pixel_formats = (PIXEL_FORMAT_RGB_565 | PIXEL_FORMAT_RGB_888);
+	capabilities->supported_pixel_formats = hx8379c_supported_pixel_formats;
 	capabilities->current_pixel_format = config->pixel_format;
 	capabilities->current_orientation = DISPLAY_ORIENTATION_NORMAL;
+}
+
+static int hx8379c_write(const struct device *dev, const uint16_t x, const uint16_t y,
+			 const struct display_buffer_descriptor *desc, const void *buf)
+{
+	return -ENOTSUP;
 }
 
 static DEVICE_API(display, hx8379c_api) = {
 	.blanking_on = hx8379c_blanking_on,
 	.blanking_off = hx8379c_blanking_off,
+	.write = hx8379c_write,
 	.get_capabilities = hx8379c_get_capabilities,
 };
 

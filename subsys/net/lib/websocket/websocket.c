@@ -535,6 +535,11 @@ static inline int websocket_poll_offload(struct zsock_pollfd *fds, int nfds,
 	int ret = 0;
 	int i;
 
+	if (nfds > CONFIG_ZVFS_POLL_MAX) {
+		errno = EINVAL;
+		return -1;
+	}
+
 	/* Overwrite websocket file descriptors with underlying ones. */
 	for (i = 0; i < nfds; i++) {
 		fd_backup[i] = fds[i].fd;
@@ -560,8 +565,7 @@ static inline int websocket_poll_offload(struct zsock_pollfd *fds, int nfds,
 		goto exit;
 	}
 
-	ret = zvfs_fdtable_call_ioctl(vtable, ctx, ZFD_IOCTL_POLL_OFFLOAD,
-				   fds, nfds, timeout);
+	ret = zvfs_fdtable_call_poll_offload(vtable, ctx, fds, nfds, timeout);
 
 exit:
 	/* Restore original fds. */
@@ -572,23 +576,51 @@ exit:
 	return ret;
 }
 
+static int websocket_poll_prepare_vmeth(void *obj, struct zvfs_pollfd *pfd,
+					struct k_poll_event **pev, struct k_poll_event *pev_end)
+{
+	struct websocket_context *ctx = obj;
+	const struct fd_op_vtable *vtable;
+	void *core_obj;
+
+	core_obj = zvfs_get_fd_obj_and_vtable(ctx->real_sock,
+					(const struct fd_op_vtable **)&vtable,
+					NULL);
+	if (core_obj == NULL) {
+		return -EBADF;
+	}
+
+	return zvfs_fdtable_call_poll_prepare(vtable, core_obj, pfd, pev, pev_end);
+}
+
+static int websocket_poll_update_vmeth(void *obj, struct zvfs_pollfd *pfd,
+				       struct k_poll_event **pev)
+{
+	struct websocket_context *ctx = obj;
+	const struct fd_op_vtable *vtable;
+	void *core_obj;
+
+	core_obj = zvfs_get_fd_obj_and_vtable(ctx->real_sock,
+					(const struct fd_op_vtable **)&vtable,
+					NULL);
+	if (core_obj == NULL) {
+		return -EBADF;
+	}
+
+	return zvfs_fdtable_call_poll_update(vtable, core_obj, pfd, pev);
+}
+
+static int websocket_poll_offload_vmeth(void *obj, struct zvfs_pollfd *fds, int nfds, int timeout)
+{
+	ARG_UNUSED(obj);
+	return websocket_poll_offload(fds, nfds, timeout);
+}
+
 static int websocket_ioctl_vmeth(void *obj, unsigned int request, va_list args)
 {
 	struct websocket_context *ctx = obj;
 
 	switch (request) {
-	case ZFD_IOCTL_POLL_OFFLOAD: {
-		struct zsock_pollfd *fds;
-		int nfds;
-		int timeout;
-
-		fds = va_arg(args, struct zsock_pollfd *);
-		nfds = va_arg(args, int);
-		timeout = va_arg(args, int);
-
-		return websocket_poll_offload(fds, nfds, timeout);
-	}
-
 	case ZFD_IOCTL_SET_LOCK:
 		/* Ignore, don't want to overwrite underlying socket lock. */
 		return 0;
@@ -1306,6 +1338,20 @@ static ssize_t websocket_recvfrom_ctx(void *obj, void *buf, size_t max_len,
 	return (ssize_t)websocket_recv(ctx, buf, max_len, timeout);
 }
 
+static int websocket_getpeername_ctx(void *obj, struct net_sockaddr *addr, net_socklen_t *addrlen)
+{
+	struct websocket_context *ctx = obj;
+
+	return zsock_getpeername(ctx->real_sock, addr, addrlen);
+}
+
+static int websocket_getsockname_ctx(void *obj, struct net_sockaddr *addr, net_socklen_t *addrlen)
+{
+	struct websocket_context *ctx = obj;
+
+	return zsock_getsockname(ctx->real_sock, addr, addrlen);
+}
+
 int websocket_register(int sock, uint8_t *recv_buf, size_t recv_buf_len)
 {
 	struct websocket_context *ctx;
@@ -1415,9 +1461,14 @@ static const struct socket_op_vtable websocket_fd_op_vtable = {
 		.write = websocket_write_vmeth,
 		.close = websocket_close_vmeth,
 		.ioctl = websocket_ioctl_vmeth,
+		.poll_prepare = websocket_poll_prepare_vmeth,
+		.poll_update = websocket_poll_update_vmeth,
+		.poll_offload = websocket_poll_offload_vmeth,
 	},
 	.sendto = websocket_sendto_ctx,
 	.recvfrom = websocket_recvfrom_ctx,
+	.getpeername = websocket_getpeername_ctx,
+	.getsockname = websocket_getsockname_ctx,
 };
 
 void websocket_context_foreach(websocket_context_cb_t cb, void *user_data)

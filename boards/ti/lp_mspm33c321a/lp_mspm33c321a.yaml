@@ -6,4 +6,11 @@ toolchain:
   - zephyr
 ram: 256
 flash: 1024
+supported:
+  - gpio
+  - hwinfo
+  - watchdog
+  - rtc
+  - uart
+  - gpio
 vendor: ti

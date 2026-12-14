@@ -349,6 +349,7 @@ static int verify_nth16(struct cdc_ncm_eth_data *const data,
 {
 	const struct nth16 *nthdr16 = &ntb->nth;
 	const struct ndp16 *ndphdr16;
+	uint16_t blen;
 
 	if (len < sizeof(ntb->nth)) {
 		LOG_DBG("DROP: %s len %d", "", len);
@@ -381,15 +382,24 @@ static int verify_nth16(struct cdc_ncm_eth_data *const data,
 		return -EINVAL;
 	}
 
-	if (sys_le16_to_cpu(nthdr16->wBlockLength) != len) {
-		LOG_DBG("DROP: %s len %d", "block",
-			sys_le16_to_cpu(nthdr16->wBlockLength));
+	/* If wBlockLength is 0, the block is terminated by a short packet
+	 * (NCM 3.2.1, Table 3-1), so the NTB is the whole transfer.
+	 * Windows hosts append one zero byte to an NTB with a length that is
+	 * a multiple of the bulk MPS and do not count it in wBlockLength, so
+	 * accept one trailing byte.
+	 */
+	blen = sys_le16_to_cpu(nthdr16->wBlockLength);
+	if (blen == 0) {
+		blen = len;
+	}
+
+	if (blen > len || (len - blen) > 1) {
+		LOG_DBG("DROP: %s %u len %d", "block", blen, len);
 		return -EINVAL;
 	}
 
-	if (sys_le16_to_cpu(nthdr16->wBlockLength) > CDC_NCM_RECV_NTB_MAX_SIZE) {
-		LOG_DBG("DROP: %s len %d", "block max",
-			sys_le16_to_cpu(nthdr16->wBlockLength));
+	if (blen > CDC_NCM_RECV_NTB_MAX_SIZE) {
+		LOG_DBG("DROP: %s len %d", "block max", blen);
 		return -EINVAL;
 	}
 
@@ -501,8 +511,6 @@ static int check_frame(struct cdc_ncm_eth_data *data, struct net_buf *const buf)
 	return 0;
 }
 
-#define NET_PKT_ALLOC_TIMEOUT 100 /* ms */
-
 static int cdc_ncm_acl_out_cb(struct usbd_class_data *const c_data,
 			      struct net_buf *const buf, const int err)
 {
@@ -534,7 +542,7 @@ static int cdc_ncm_acl_out_cb(struct usbd_class_data *const c_data,
 	/* Temporary source pkt we use to copy one Ethernet frame from
 	 * the list of USB net_buf's.
 	 */
-	src = net_pkt_alloc(K_MSEC(NET_PKT_ALLOC_TIMEOUT));
+	src = net_pkt_rx_alloc(K_NO_WAIT);
 	if (src == NULL) {
 		LOG_ERR("src packet alloc fail");
 		goto restart_out_transfer;
@@ -571,7 +579,7 @@ static int cdc_ncm_acl_out_cb(struct usbd_class_data *const c_data,
 			break;
 		}
 
-		pkt = net_pkt_rx_alloc_with_buffer(data->iface, len, NET_AF_UNSPEC, 0, K_FOREVER);
+		pkt = net_pkt_rx_alloc_with_buffer(data->iface, len, NET_AF_UNSPEC, 0, K_NO_WAIT);
 		if (!pkt) {
 			LOG_ERR("No memory for net_pkt");
 			goto unref_packet;
@@ -1230,7 +1238,7 @@ static const struct usbd_class_api usbd_cdc_ncm_api = {
 	.get_desc = usbd_cdc_ncm_get_desc,
 };
 
-static const struct ethernet_api cdc_ncm_eth_api = {
+static DEVICE_API(ethernet, cdc_ncm_eth_api) = {
 	.iface_api.init = cdc_ncm_iface_init,
 	.set_config = cdc_ncm_set_config,
 	.get_capabilities = cdc_ncm_get_capabilities,

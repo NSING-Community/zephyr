@@ -11,6 +11,9 @@
 	aliases {
 		led0 = &user_led;
 		sw0 = &user_button;
+		ambient-temp0 = &p3t1755;
+		rtt-custom-section = &sram0;
+		sdhc0 = &usdhc0;
 	};
 
 	leds {
@@ -50,6 +53,36 @@
 	pinctrl-names = "default";
 };
 
+/* Alternate UART; left disabled until an overlay enables it. */
+&lpuart2 {
+	pinctrl-0 = <&pinmux_lpuart2>;
+	pinctrl-names = "default";
+};
+
+/*
+ * CAN1 on J74. The TMUX1574 U57 shares PIO2_14..PIO2_17 with the PDM
+ * microphones; J82 at its default 2-3 selects CAN.
+ */
+&flexcan1 {
+	pinctrl-0 = <&pinmux_flexcan1>;
+	pinctrl-names = "default";
+
+	can-transceiver {
+		max-bitrate = <1000000>;
+	};
+};
+
+/*
+ * LPADC0 CH0A = PIO3_0 (J94 pin 13); CH0B = PIO3_1 (J94 pin 14).
+ * Input range 0-1.8 V (VDDA_1V8_DATACONV reference).
+ */
+&adc0 {
+	pinctrl-0 = <&pinmux_adc0>;
+	pinctrl-names = "default";
+};
+
+/* LPDAC output on test point TP29 (ball L5, DAC_OUT). */
+
 /*
  * U24 Winbond W25H512NWEAM: 512 Mbit (64 MB) serial NOR, 1.8 V, quad.
  * Boot ROM configures the pins and brings XSPI0 up for XIP from the flash
@@ -60,22 +93,22 @@
 	w25h512_ctrl: flash-controller@0 {
 		compatible = "nxp,xspi-nor";
 		reg = <0>;
-		status = "disabled";
+		ranges = <0x0 0x60000000 DT_SIZE_M(64)>;
 		device-name = "w25h512nweam";
 		size = <DT_SIZE_M(64)>;
 		#address-cells = <1>;
 		#size-cells = <1>;
-		ranges = <0x0 0x60000000 DT_SIZE_M(64)>;
+		status = "disabled";
 
 		w25h512: flash@0 {
 			compatible = "soc-nv-flash";
 			reg = <0x0 DT_SIZE_M(64)>;
+			ranges;
 			erase-block-size = <DT_SIZE_K(4)>;
 			write-block-size = <4>;
-			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <1>;
-			ranges;
+			status = "disabled";
 		};
 	};
 };
@@ -94,9 +127,62 @@
 / {
 	psram: memory@80000000 {
 		compatible = "zephyr,memory-region";
-		device_type = "memory";
 		reg = <0x80000000 DT_SIZE_M(32)>;
+		device_type = "memory";
 		zephyr,memory-region = "PSRAM";
 		status = "disabled";
+	};
+};
+
+/*
+ * LPI2C0 carries the two IO expanders the uSD slot depends on: U23 (PCAL6524)
+ * drives SD_PWREN through an NX3P1100 load switch, and U24 (PCA9555) reports
+ * card detect. Each expander has its own interrupt line.
+ */
+&lpi2c0 {
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&pinmux_lpi2c0>;
+	pinctrl-names = "default";
+
+	pca9555: gpio@21 {
+		compatible = "nxp,pca9555";
+		reg = <0x21>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <16>;
+		int-gpios = <&gpio1 29 GPIO_ACTIVE_LOW>;
+	};
+
+	pcal6524: gpio@22 {
+		compatible = "nxp,pcal6524";
+		reg = <0x22>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <24>;
+		int-gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
+	};
+};
+
+/*
+ * uSD slot. Power and card detect come from the LPI2C0 expanders above:
+ * SD_PWREN is PCAL6524 P2_5 (active high) and card detect is PCA9555 P0_4
+ * (active low). 1.8 V signalling is left off until the level translator
+ * timing is characterized.
+ */
+&usdhc0 {
+	pwr-gpios = <&pcal6524 21 GPIO_ACTIVE_HIGH>;
+	cd-gpios = <&pca9555 4 GPIO_ACTIVE_LOW>;
+	power-delay-ms = <500>;
+	no-1-8-v;
+	pinctrl-0 = <&pinmux_usdhc0>;
+	pinctrl-1 = <&pinmux_usdhc0_slow>;
+	pinctrl-2 = <&pinmux_usdhc0_med>;
+	pinctrl-3 = <&pinmux_usdhc0_fast>;
+	pinctrl-names = "default", "slow", "med", "fast";
+
+	sdmmc {
+		compatible = "zephyr,sdmmc-disk";
+		disk-name = "SD";
+		status = "okay";
 	};
 };

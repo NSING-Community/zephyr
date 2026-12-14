@@ -224,6 +224,27 @@ Note that boards with several mikroBUS™ connectors might define for
 example ``mikrobus_2_spi``.
 
 
+MCHP SODIMM
+-----------
+
+Development boards from Microchip Microprocessors often use the MCHP SODIMM
+shield interface for expanding GMAC interfaces.
+
+.. figure:: ../../../boards/shields/mchp_lan8840_eds2_dc/doc/lan8840_eds2_dc.webp
+   :align: center
+   :width: 256px
+   :alt: LAN8840-EDS2-DC
+
+   LAN8840-EDS2-DC, an example of a Microchip SODIMM shield
+
+Relevant devicetree node labels:
+
+- ``mchp_sodimm_header``
+- ``mchp_sodimm_i2c``
+- ``mchp_sodimm_gmac``
+- ``mchp_sodimm_gmac_mdio``
+
+
 Pico
 ----
 
@@ -353,6 +374,21 @@ Relevant devicetree node labels:
 - ``xiao_serial``
 - ``xiao_adc``
 - ``xiao_dac``
+
+
+Xiao Plus
+---------
+
+This is the form factor of the Seeed Studio XIAO Plus boards. It extends the Xiao form factor with
+nine pads on the bottom side of the board, placed between the castellated pins. Shields for this
+form factor, typically carrier boards on which the module is soldered, can use the Xiao node labels
+listed above as well as the following ones.
+
+Relevant devicetree node labels:
+
+- ``xiao_plus_d`` See :dtcompatible:`seeed,xiao-plus-gpio` for GPIO pin definitions.
+- ``xiao_plus_spi``
+- ``xiao_plus_serial``
 
 
 zephyr_i2c / Stemma QT / Quiic

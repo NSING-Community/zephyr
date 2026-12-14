@@ -6,6 +6,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/init.h>
+#include <zephyr/logging/log.h>
 #include <zephyr/drivers/interrupt_controller/riscv_aia.h>
 #include <zephyr/drivers/interrupt_controller/riscv_aplic_direct.h>
 #include <zephyr/arch/riscv/icsr.h>
@@ -16,6 +17,8 @@
 
 #include "sw_isr_common.h"
 #include "intc_riscv_aplic_priv.h"
+
+LOG_MODULE_REGISTER(intc_riscv_aplic_direct, CONFIG_LOG_DEFAULT_LEVEL);
 
 /* APLIC registers are 32-bit memory-mapped */
 #define APLIC_REG_SIZE 32
@@ -136,14 +139,27 @@ const struct device *riscv_aplic_get_saved_dev(void)
 	return save_dev[arch_curr_cpu()->id];
 }
 
+void z_riscv_log_saved_info(unsigned long cause)
+{
+	if (cause == (IS_ENABLED(CONFIG_RISCV_S_MODE) ? RISCV_IRQ_SEXT : RISCV_IRQ_MEXT)) {
+		unsigned int irq = riscv_aplic_get_saved_irq();
+		const struct device *dev = riscv_aplic_get_saved_dev();
+
+		LOG_ERR("APLIC interrupt line causing the IRQ: %u (%p)", irq, dev);
+	}
+}
+
 void aplic_irq_handler(const struct device *dev)
 {
+	DEVICE_DT_ASSUME_ANY(dev, riscv_aplic);
+
 	const struct aplic_cfg *cfg = dev->config;
 	const struct _isr_table_entry *ite;
 
 	/* Claim the interrupt - Clears pending bit if possible */
 	const uint32_t claimi_offset = aplic_claimi_off(arch_proc_id());
-	const uint32_t local_irq = rd32(cfg->base, claimi_offset) >> APLIC_INTERRUPT_IDENTITY_SHIFT;
+	const uint32_t claimi = rd32(cfg->base, claimi_offset);
+	const uint32_t local_irq = claimi >> APLIC_INTERRUPT_IDENTITY_SHIFT;
 
 	/*
 	 * Save IRQ in save_irq. To be used, if need be, by
@@ -151,6 +167,11 @@ void aplic_irq_handler(const struct device *dev)
 	 * as IRQ number held by the claim_complete register is
 	 * cleared upon read.
 	 */
+#ifdef CONFIG_RISCV_NESTED_INTERRUPTS
+	const uint32_t outer_irq = save_irq[arch_curr_cpu()->id];
+	const struct device *outer_dev = save_dev[arch_curr_cpu()->id];
+#endif /* CONFIG_RISCV_NESTED_INTERRUPTS */
+
 	save_irq[arch_curr_cpu()->id] = local_irq;
 	save_dev[arch_curr_cpu()->id] = dev;
 
@@ -163,13 +184,37 @@ void aplic_irq_handler(const struct device *dev)
 		z_irq_spurious(NULL);
 	}
 
+#ifdef CONFIG_RISCV_NESTED_INTERRUPTS
+	const uint32_t thres_offset = aplic_ithreshold_off(arch_proc_id());
+	const uint32_t outer_thres = rd32(cfg->base, thres_offset);
+
+	/*
+	 * The threshold masks this priority number and above, so only a more
+	 * urgent source can preempt. It also holds back a level triggered
+	 * source, which the claim does not clear.
+	 */
+	wr32(cfg->base, thres_offset, claimi & APLIC_IPRIO_MASK);
+	arch_irq_unlock(RV_STATUS_IE);
+#endif /* CONFIG_RISCV_NESTED_INTERRUPTS */
+
 	/* Call the corresponding IRQ handler in _sw_isr_table */
 	ite = &cfg->isr_table[local_irq];
 	ite->isr(ite->arg);
+
+#ifdef CONFIG_RISCV_NESTED_INTERRUPTS
+	/* Undo the above in the opposite order */
+	(void)arch_irq_lock();
+	wr32(cfg->base, thres_offset, outer_thres);
+
+	save_irq[arch_curr_cpu()->id] = outer_irq;
+	save_dev[arch_curr_cpu()->id] = outer_dev;
+#endif /* CONFIG_RISCV_NESTED_INTERRUPTS */
 }
 
 int aplic_direct_init(const struct device *dev)
 {
+	DEVICE_DT_ASSUME_ANY(dev, riscv_aplic);
+
 	const struct aplic_cfg *cfg = dev->config;
 
 	riscv_aplic_domain_enable(dev, true);

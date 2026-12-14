@@ -78,7 +78,7 @@ LOG_MODULE_REGISTER(spi_cadence, CONFIG_SPI_LOG_LEVEL);
 
 #define SPI_FREQ_LIST_MAX ((SPI_MBRD_MAX + 1) * 2 + 1)
 
-#define SPI_CFG(dev)         ((struct spi_cdns_cfg *)(dev->config))
+#define SPI_CFG(dev)         ((const struct spi_cdns_cfg *)((dev)->config))
 #define SPI_REG(dev, offset) ((mem_addr_t)(DEVICE_MMIO_GET(dev) + (offset)))
 /*******************************************************************************
  * Types Definition
@@ -590,8 +590,14 @@ static int spi_cdns_init(const struct device *dev)
 {
 	const struct spi_cdns_cfg *cfg = dev->config;
 	struct spi_cdns_data *data = dev->data;
+	int err;
 
 	DEVICE_MMIO_MAP(dev, K_MEM_CACHE_NONE);
+
+	err = spi_context_cs_configure_all(&data->ctx);
+	if (err < 0) {
+		return err;
+	}
 
 	cfg->irq_config();
 
@@ -659,8 +665,8 @@ static int spi_cdns_transceive(const struct device *dev, const struct spi_config
 	/* Clear Pending Interrupts */
 	(void)sys_read32(SPI_REG(dev, SPI_INT_STATUS));
 
-	/* Reset semaphore for waiting for completion */
-	k_sem_reset(&data->ctx.sync);
+	/* Discard a stale completion before waiting for this transfer */
+	spi_context_clear_completion(&data->ctx);
 
 	/* TxFIFO and RxFIFO clear */
 	sys_set_mask32(SPI_REG(dev, SPI_CONF), SPI_CONF_TXCLR | SPI_CONF_RXCLR,
@@ -811,8 +817,9 @@ static DEVICE_API(spi, spi_cdns_api) = {
 	static struct spi_cdns_data spi_cdns_data_##n = {                                          \
 		SPI_CONTEXT_INIT_LOCK(spi_cdns_data_##n, ctx),                                     \
 		SPI_CONTEXT_INIT_SYNC(spi_cdns_data_##n, ctx),                                     \
+		SPI_CONTEXT_CS_GPIOS_INITIALIZE(DT_DRV_INST(n), ctx)                               \
 	};                                                                                         \
-	static struct spi_cdns_cfg spi_cdns_cfg_##n = {                                            \
+	static const struct spi_cdns_cfg spi_cdns_cfg_##n = {                                      \
 		DEVICE_MMIO_ROM_INIT(DT_DRV_INST(n)),                                              \
 		.irq_config = spi_cdns_irq_config_##n,                                             \
 		.clock_frequency = DT_INST_PROP(n, clock_frequency),                               \

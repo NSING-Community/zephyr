@@ -84,6 +84,11 @@ static ssize_t gatt_recv(struct bt_conn *conn,
 {
 	const uint8_t *data = buf;
 
+	if (find_client(conn)->cli == NULL) {
+		LOG_WRN("No Proxy Client found");
+		return -ENOTCONN;
+	}
+
 	if (len < 1) {
 		LOG_WRN("Too small Proxy PDU");
 		return -EINVAL;
@@ -480,12 +485,6 @@ static const struct bt_data net_id_ad[] = {
 	BT_DATA(BT_DATA_SVC_DATA16, proxy_svc_data, NET_ID_LEN),
 };
 
-static int randomize_bt_addr(void)
-{
-	/* TODO: There appears to be no way to force an RPA/NRPA refresh. */
-	return 0;
-}
-
 static int enc_id_adv(struct bt_mesh_subnet *sub, uint8_t type,
 		      uint8_t hash[16], int32_t duration)
 {
@@ -509,15 +508,11 @@ static int enc_id_adv(struct bt_mesh_subnet *sub, uint8_t type,
 		return err;
 	}
 
-	/* MshPRTv1.1: 7.2.2.2.4: The AdvA field shall be regenerated whenever the Random field is
-	 * regenerated.
+	/* MshPRTv1.1: 7.2.2.2.4 and 7.2.2.2.5: The AdvA field shall be regenerated whenever the
+	 * Random field is regenerated. The callers regenerate the Random field before every
+	 * advertising start, and the host generates a new NRPA on every start with
+	 * BT_LE_ADV_OPT_USE_NRPA.
 	 */
-	err = randomize_bt_addr();
-	if (err) {
-		LOG_ERR("AdvA refresh failed: %d", err);
-		return err;
-	}
-
 	proxy_svc_data[2] = type;
 	memcpy(&proxy_svc_data[3], &hash[8], 8);
 
@@ -928,6 +923,11 @@ static ssize_t proxy_ccc_write(struct bt_conn *conn,
 	}
 
 	client = find_client(conn);
+	if (client->cli == NULL) {
+		LOG_WRN("No Proxy Client found");
+		return -ENOTCONN;
+	}
+
 	if (client->filter_type == NONE) {
 		client->filter_type = ACCEPT;
 		bt_mesh_wq_submit(&client->send_beacons);
