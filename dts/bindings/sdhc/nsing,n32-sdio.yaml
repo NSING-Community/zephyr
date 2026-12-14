@@ -26,7 +26,4 @@ properties:
   bus-width:
     type: int
     default: 1
-    enum:
-      - 1
-      - 4
-    description: Number of SD data lines connected to the card
+    description: Number of SD data lines connected to the card (N32 supports 1 or 4)

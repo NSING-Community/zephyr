@@ -290,8 +290,6 @@ static inline void can_n32_bus_state_change_isr(const struct device *dev)
 	struct can_n32_data *data = dev->data;
 	struct can_bus_err_cnt err_cnt;
 	enum can_state state;
-	const can_state_change_callback_t cb = data->common.state_change_cb;
-	void *state_change_cb_data = data->common.state_change_cb_user_data;
 
 #ifdef CONFIG_CAN_STATS
 	const struct can_n32_config *cfg = dev->config;
@@ -329,9 +327,7 @@ static inline void can_n32_bus_state_change_isr(const struct device *dev)
 	if (state != data->state) {
 		data->state = state;
 
-		if (cb != NULL) {
-			cb(dev, state, err_cnt, state_change_cb_data);
-		}
+		can_fire_state_change_callbacks(dev, state, err_cnt);
 	}
 }
 
@@ -769,21 +765,18 @@ static int can_n32_init(const struct device *dev)
 	return 0;
 }
 
-static void can_n32_set_state_change_callback(const struct device *dev,
-					      can_state_change_callback_t cb, void *user_data)
+static int can_n32_state_change_callbacks_enabled(const struct device *dev, bool enabled)
 {
-	struct can_n32_data *data = dev->data;
 	const struct can_n32_config *cfg = dev->config;
 	CAN_Module *can = cfg->can;
 
-	data->common.state_change_cb = cb;
-	data->common.state_change_cb_user_data = user_data;
-
-	if (cb == NULL) {
-		can->INTE &= ~(CAN_INTE_BOFIE | CAN_INTE_EPVIE | CAN_INTE_EWGIE);
-	} else {
+	if (enabled) {
 		can->INTE |= CAN_INTE_BOFIE | CAN_INTE_EPVIE | CAN_INTE_EWGIE;
+	} else {
+		can->INTE &= ~(CAN_INTE_BOFIE | CAN_INTE_EPVIE | CAN_INTE_EWGIE);
 	}
+
+	return 0;
 }
 
 #ifdef CONFIG_CAN_MANUAL_RECOVERY_MODE
@@ -1137,7 +1130,7 @@ static DEVICE_API(can,
 #ifdef CONFIG_CAN_MANUAL_RECOVERY_MODE
 				    .recover = can_n32_recover,
 #endif /* CONFIG_CAN_MANUAL_RECOVERY_MODE */
-				    .set_state_change_callback = can_n32_set_state_change_callback,
+				    .state_change_callbacks_enabled = can_n32_state_change_callbacks_enabled,
 				    .get_core_clock = can_n32_get_core_clock,
 				    .get_max_filters = can_n32_get_max_filters,
 				    .timing_min = {.sjw = 0x1,

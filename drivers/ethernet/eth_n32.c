@@ -287,9 +287,6 @@ static struct net_pkt *eth_n32_rx(const struct device *dev)
 		goto release_desc;
 	}
 
-	eth_stats_update_pkts_rx(data->iface);
-	eth_stats_update_bytes_rx(data->iface, len);
-
 release_desc:
 	/* Hand the buffer back to the DMA once it is copied out */
 	ETH_SetDMARxDescOwnBit(desc);
@@ -331,8 +328,6 @@ static int eth_n32_send(const struct device *dev, struct net_pkt *pkt)
 	}
 
 	data->tx_desc_idx = (idx + 1U) % ETH_N32_TX_BUF_COUNT;
-	eth_stats_update_pkts_tx(data->iface);
-	eth_stats_update_bytes_tx(data->iface, len);
 
 	return 0;
 }
@@ -550,7 +545,7 @@ static struct net_stats_eth *eth_n32_get_stats(const struct device *dev, struct 
 }
 #endif /* CONFIG_NET_STATISTICS_ETHERNET */
 
-static const struct ethernet_api eth_n32_api = {
+static const struct ethernet_driver_api eth_n32_api = {
 	.iface_api.init = eth_n32_iface_init,
 	.get_capabilities = eth_n32_get_capabilities,
 	.set_config = eth_n32_set_config,
