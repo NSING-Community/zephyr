@@ -90,6 +90,33 @@ System Clock
 The validated reset clock is the internal HSI at 64 MHz. The H78X SoC DTS
 therefore declares ``clock-frequency = <64000000>`` for the RCC provider.
 
+Instruction Memory
+------------------
+
+The Cortex-M7 build target uses the vendor "download to Flash, copy to ITCM"
+model.  Code is linked with its load address in the ``0x15000000`` xSPI Flash
+window and its virtual address in the instruction TCM at ``0x00000000``.
+The reset vector, the ``SystemInit()`` hook and the boot copy path execute
+from Flash; the kernel, the application, the drivers and the C library code
+built as part of the image are copied to ITCM during boot and then execute
+from there, which keeps instruction fetches off the xSPI bus.
+
+How much of the 1 MiB TCM SRAM is ITCM is a property of the part, not of the
+image: the split is held in OTP and reported through the OTP controller.
+:dtcompatible:`zephyr,memory-region` ``ITCM`` in the SoC DTSI describes the
+split the image is linked for, and :kconfig:option:`CONFIG_N32H78X_TCM_SIZE`
+is the value handed to the vendor ``SystemInit()``, so an image does not
+inherit the split left behind by whatever ran on the part before.  The two
+must agree: the SoC stops during boot if the active split provides less ITCM
+than the image is linked for.  The relocated files are listed in
+``soc/nsing/nsing_n32/n32h78x/CMakeLists.txt``.
+
+C library code supplied pre-compiled by the toolchain cannot be relocated and
+continues to execute from Flash.
+
+The Cortex-M4 build target is not affected: it keeps relocating its text into
+AHB SRAM.
+
 Flashing
 ========
 

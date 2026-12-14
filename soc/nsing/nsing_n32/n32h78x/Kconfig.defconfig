@@ -3,10 +3,12 @@
 
 if SOC_SERIES_N32H78X
 
-if SOC_N32H787_CM4
+# Both cores relocate their text at boot: CM4 into AHB SRAM (SRAMCODE) and
+# CM7 into ITCM.  CODE_DATA_RELOCATION_SRAM creates the RX MPU region for the
+# relocated text, using the generic __ram_text_reloc_start/__ram_text_reloc_size
+# symbols that reset-rom-start.ld points at the per-core target.
 config CODE_DATA_RELOCATION_SRAM
 	default y
-endif
 
 # MMU_INT_IRQn, the highest line in the CMSIS IRQn enumeration, is 233.
 config NUM_IRQS

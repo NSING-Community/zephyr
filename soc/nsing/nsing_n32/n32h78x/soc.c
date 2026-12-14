@@ -25,6 +25,76 @@ Z_GENERIC_SECTION(.noinit) volatile uint32_t n32h78x_reset_magic;
 
 #define N32H7_RESET_MAGIC 0x4E525354U
 
+/*
+ * The 1 MiB TCM SRAM is split between ITCM, DTCM and AXI SRAM2/3 by a value
+ * held in OTP.  The image is linked for the split described by the
+ * zephyr,itcm node, so a part carrying a different split would have the boot
+ * copy run past the end of ITCM and fail in a way that is hard to attribute.
+ * Read the active split back and stop with a distinct boot stage instead.
+ *
+ * 0x51105280 is the OTP controller reload payload for that value
+ * (OTPC_CRLD2_TCMSZ, a six-bit field); an unprogrammed part reports all ones,
+ * which decodes to no ITCM at all.
+ */
+#define N32H78X_OTP_TCM_SIZE 0x51105280UL
+#define N32H78X_TCM_SIZE_MSK 0x3FU
+#define N32H78X_TCM_UNIT     (128UL * 1024UL)
+
+/* Decode the ITCM share, in units of N32H78X_TCM_UNIT, from a split value.
+ * Mirrors ITCM_SIZE() in the vendor system_n32h7xx.c.
+ */
+static uint32_t n32h78x_itcm_units(uint32_t tcm)
+{
+	if (tcm <= 0x08U) {
+		return 8U - tcm;
+	}
+	if (tcm <= 0x10U) {
+		return 7U - (tcm - 9U);
+	}
+	if (tcm <= 0x17U) {
+		return 6U - (tcm - 17U);
+	}
+	if (tcm <= 0x1DU) {
+		return 5U - (tcm - 24U);
+	}
+	if (tcm <= 0x22U) {
+		return 4U - (tcm - 30U);
+	}
+	if (tcm <= 0x26U) {
+		return 3U - (tcm - 35U);
+	}
+	if (tcm <= 0x29U) {
+		return 2U - (tcm - 39U);
+	}
+	if (tcm <= 0x2BU) {
+		return 1U - (tcm - 42U);
+	}
+
+	return 0U;
+}
+
+#if DT_NODE_HAS_STATUS(DT_CHOSEN(zephyr_itcm), okay)
+static void n32h78x_verify_itcm_size(void)
+{
+	uint32_t tcm = *(volatile uint32_t *)N32H78X_OTP_TCM_SIZE & N32H78X_TCM_SIZE_MSK;
+	uint32_t actual;
+	uint32_t linked = DT_REG_SIZE(DT_CHOSEN(zephyr_itcm));
+
+	actual = n32h78x_itcm_units(tcm) * N32H78X_TCM_UNIT;
+	if (actual < linked) {
+		/* Booting on would copy the text into memory that does not
+		 * exist and fault somewhere unrelated; stop where the failure
+		 * can be read back.
+		 */
+		n32h78x_boot_stage = 0x4E333220U; /* ITCM smaller than zephyr,itcm */
+		for (;;) {
+			__asm__ volatile("wfi" ::: "memory");
+		}
+	}
+	n32h78x_boot_stage = 0x4E333221U; /* ITCM split fits the image */
+}
+#endif
+
 #ifdef CONFIG_SOC_N32H787_CM4
 extern char _vector_start[];
 extern char _vector_end[];
@@ -96,6 +166,10 @@ void soc_reset_hook(void)
 	n32h78x_reset_cause = RCC->CTRLSTS;
 	n32h78x_boot_stage = 0x4E333201U; /* reset hook entered */
 	SystemInit();
+#if !defined(CONFIG_SOC_N32H787_CM4) && DT_NODE_HAS_STATUS(DT_CHOSEN(zephyr_itcm), okay)
+	/* Must run before the boot copy targets ITCM. */
+	n32h78x_verify_itcm_size();
+#endif
 	/* The reset image deliberately remains on HSI (64 MHz).  The vendor
 	 * startup file carries a board-independent default which may describe a
 	 * PLL configuration that is not enabled by this Zephyr port.

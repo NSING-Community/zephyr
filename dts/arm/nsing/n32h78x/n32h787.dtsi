@@ -66,6 +66,19 @@
 			status = "okay";
 		};
 
+		/* CM7 instruction TCM.  The vendor "download to Flash, copy to ITCM"
+		 * model links code with its VMA here (0x00000000) and its LMA in the
+		 * xSPI Flash window; the SoC copies it at boot.  The 256-KiB size
+		 * matches the default TCM_SIZE=0x20 split (256 KiB ITCM / 256 KiB
+		 * DTCM).  Only code is placed here; .data and .bss stay in sram0.
+		 */
+		itcm: memory@0 {
+			compatible = "zephyr,memory-region", "mmio-sram";
+			reg = <0x00000000 DT_SIZE_K(256)>;
+			zephyr,memory-region = "ITCM";
+			zephyr,memory-region-flags = "rx";
+		};
+
 		sram0: memory@24000000 {
 			compatible = "mmio-sram";
 			reg = <0x24000000 DT_SIZE_K(128)>;

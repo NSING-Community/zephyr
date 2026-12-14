@@ -23,6 +23,23 @@ config SOC_SERIES_N32H78X
 	  Nations N32H78x dual-core SoC support. CM7 and CM4 are built as separate
 	  images; this is not a symmetric-MP target.
 
+config N32H78X_TCM_SIZE
+	hex "TCM split value programmed during SystemInit"
+	depends on SOC_SERIES_N32H78X
+	default 0x20
+	range 0x00 0x2F
+	help
+	  The N32H78x divides its 1 MiB TCM SRAM between ITCM, DTCM and AXI
+	  SRAM2/3 according to a value held in OTP. The vendor SystemInit()
+	  programs that value only when USING_TCM is defined; this option
+	  provides it, so an image does not inherit the split left behind by
+	  whatever ran on the part before.
+
+	  The value must describe the same split as the zephyr,itcm devicetree
+	  node, otherwise the boot copy would run past the end of ITCM. 0x20 is
+	  256 KiB ITCM, 256 KiB DTCM and 512 KiB AXI SRAM2/3; see ITCM_SIZE()
+	  in the vendor system_n32h7xx.c for the full table.
+
 config N32H78X_START_M4
 	bool "Start Cortex-M4 from the Cortex-M7 image"
 	depends on SOC_SERIES_N32H78X
