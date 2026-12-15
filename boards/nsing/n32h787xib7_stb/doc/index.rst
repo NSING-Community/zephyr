@@ -101,6 +101,19 @@ from Flash; the kernel, the application, the drivers and the C library code
 built as part of the image are copied to ITCM during boot and then execute
 from there, which keeps instruction fetches off the xSPI bus.
 
+The runtime vector table is linked in ITCM after the relocated text and
+copied there during boot by the generic Cortex-M vector-table relocation
+(:kconfig:option:`CONFIG_SRAM_VECTOR_TABLE` with
+:kconfig:option:`CONFIG_ARM_VECTOR_TABLE_ITCM`); VTOR is then programmed to
+the ITCM copy.  The reset vector in Flash is only used until that copy
+completes.
+
+Zephyr's vector table has ``16 + CONFIG_NUM_IRQS`` entries (250 here, indices
+0-249).  Entry 15 already holds the kernel SysTick ISR, so the vendor SDK's
+extra ``SysTick_Handler`` slot at index 250 and its
+``pDestVect[15] = pSrcVect[250]`` fixup do not apply to this table; copying
+from index 250 would read past the end of the Zephyr table.
+
 How much of the 1 MiB TCM SRAM is ITCM is a property of the part, not of the
 image: the split is held in OTP and reported through the OTP controller.
 :dtcompatible:`zephyr,memory-region` ``ITCM`` in the SoC DTSI describes the

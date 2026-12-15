@@ -241,11 +241,15 @@ void soc_early_init_hook(void)
 	DBG->CTRL |= DBG_CTRL_M7SLEEP | DBG_CTRL_M7STOP | DBG_CTRL_M7STBY |
 		DBG_CTRL_M4SLEEP | DBG_CTRL_M4STOP | DBG_CTRL_M4STBY;
 	#endif
-	/* The Zephyr vector table is linked at the XSPI1 remap address. */
+	/* The Zephyr vector table starts in the XSPI1 remap window. */
 	#ifdef CONFIG_SOC_N32H787_CM4
 	/* Vector relocation is performed in soc_reset_hook before z_prep_c. */
-	#else
+	#elif !defined(CONFIG_SRAM_VECTOR_TABLE)
 	*(volatile uint32_t *)0xE000ED08UL = N32H78X_FLASH_BASE;
+	#else
+	/* The generic Cortex-M boot path copied the table to its SRAM/ITCM
+	 * location and programmed VTOR before this hook runs; keep it.
+	 */
 	#endif
 	__asm__ volatile("dsb" ::: "memory");
 	__asm__ volatile("isb" ::: "memory");
