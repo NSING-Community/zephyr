@@ -1,0 +1,18 @@
+/*
+ * Copyright (c) 2026 Nations Technologies
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * COMP1 compares PB0 (non-inverting) against PB1 (inverting).  Both pads
+ * are driven as GPIO outputs by the test, which gives a loopback without
+ * any external wiring.
+ */
+
+&comp1 {
+	status = "okay";
+	positive-input = "PB0";
+	negative-input = "PB1";
+};
+
+&gpio_b {
+	status = "okay";
+};

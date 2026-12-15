@@ -1,0 +1,134 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Nations Technologies N32H7 comparator (COMP)
+
+  Four comparators share the APB5 COMP block at 0x58004800.  Each
+  comparator is exposed as its own Zephyr comparator device identified by
+  the "reg" property pointing at its COMPx_CTRL register
+  (0x58004810 + (x - 1) * 0x10).
+
+  The comparator interrupt lines are shared: COMP1/2 -> IRQ 140 and
+  COMP3/4 -> IRQ 141.  Only the first comparator of a group carries the
+  "interrupts" property, so only one comparator of a group can use the
+  trigger callback at a time.
+
+  e.g.:
+
+    comp1: comparator@58004810 {
+      compatible = "nsing,n32h7-comp";
+      reg = <0x58004810 0x10>;
+      interrupts = <140 0>;
+      clocks = <&rcc N32H7_M7_CLOCK_COMP>;
+      positive-input = "PB0";
+      negative-input = "PB1";
+      status = "okay";
+    };
+
+  NOTE: positive-input/negative-input values are instance specific.  The
+  driver fails initialization with -EINVAL when a value is not routable to
+  the selected comparator instance.
+
+compatible: "nsing,n32h7-comp"
+
+include: [base.yaml]
+
+properties:
+  reg:
+    required: true
+
+  clocks:
+    required: true
+
+  positive-input:
+    type: string
+    description: |
+      Selects the non-inverting (+) input source.  The pad must be usable
+      as a comparator input for the selected comparator instance.
+    enum:
+      - PB0
+      - PB1
+      - PB2
+      - PC4
+      - PE7
+      - PE9
+      - PE10
+      - PE11
+      - PF1
+      - PF2
+      - PF3
+      - PF5
+      - PF6
+      - PF7
+      - PF8
+      - PF10
+      - PF14
+      - PF15
+      - PH6
+      - PH7
+      - PH9
+      - PH10
+      - VREF1
+      - VREF2
+      - DAC1
+      - DAC2
+      - DAC3
+      - DAC4
+      - DAC5
+      - DAC6
+
+  negative-input:
+    type: string
+    description: |
+      Selects the inverting (-) input source.  The pad must be usable as a
+      comparator input for the selected comparator instance.
+    enum:
+      - PB0
+      - PB1
+      - PB2
+      - PC4
+      - PE7
+      - PE9
+      - PE10
+      - PE11
+      - PF1
+      - PF2
+      - PF3
+      - PF5
+      - PF6
+      - PF7
+      - PF8
+      - PF10
+      - PF14
+      - PF15
+      - PH6
+      - PH7
+      - PH9
+      - PH10
+      - VREF1
+      - VREF2
+      - DAC1
+      - DAC2
+      - DAC3
+      - DAC4
+      - DAC5
+      - DAC6
+
+  hysteresis:
+    type: string
+    description: Hysteresis level applied to the comparator input.
+    enum:
+      - NONE
+      - LOW
+      - MEDIUM
+      - HIGH
+    default: NONE
+
+  invert-output:
+    type: string
+    description: Output polarity of the comparator.
+    enum:
+      - NONINVERTED
+      - INVERTED
+    default: NONINVERTED

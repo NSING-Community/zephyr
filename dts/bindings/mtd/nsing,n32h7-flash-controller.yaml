@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Nations Technologies N32H7 SIP flash controller.
+
+  The SIP flash is programmed through the vendor boot ROM entry points used
+  by the N32H78x_2048.FLM J-Link flash algorithm: 0x1FFF7A01 (init),
+  0x1FFF7C81 (erase sector) and 0x1FFF7B81 (program).  The controller node
+  describes the ROM window; the child soc-nv-flash node describes the
+  Cortex-M7 image bank.
+
+compatible: "nsing,n32h7-flash-controller"
+
+include: flash-controller.yaml
+
+properties:
+  "#address-cells":
+    type: int
+    const: 1
+
+  "#size-cells":
+    type: int
+    const: 1

@@ -66,6 +66,41 @@
 			status = "okay";
 		};
 
+		/* Four comparators share the APB5 COMP block at 0x58004800.
+		 * The interrupt lines are shared: COMP1/2 -> IRQ 140 and
+		 * COMP3/4 -> IRQ 141, so only the first comparator of a group
+		 * carries the "interrupts" property.
+		 */
+		comp1: comparator@58004810 {
+			compatible = "nsing,n32h7-comp";
+			reg = <0x58004810 0x10>;
+			interrupts = <140 0>;
+			clocks = <&rcc N32H7_M7_CLOCK_COMP>;
+			status = "disabled";
+		};
+
+		comp2: comparator@58004820 {
+			compatible = "nsing,n32h7-comp";
+			reg = <0x58004820 0x10>;
+			clocks = <&rcc N32H7_M7_CLOCK_COMP>;
+			status = "disabled";
+		};
+
+		comp3: comparator@58004830 {
+			compatible = "nsing,n32h7-comp";
+			reg = <0x58004830 0x10>;
+			interrupts = <141 0>;
+			clocks = <&rcc N32H7_M7_CLOCK_COMP>;
+			status = "disabled";
+		};
+
+		comp4: comparator@58004840 {
+			compatible = "nsing,n32h7-comp";
+			reg = <0x58004840 0x10>;
+			clocks = <&rcc N32H7_M7_CLOCK_COMP>;
+			status = "disabled";
+		};
+
 		/* CM7 instruction TCM.  The vendor "download to Flash, copy to ITCM"
 		 * model links code with its VMA here (0x00000000) and its LMA in the
 		 * xSPI Flash window; the SoC copies it at boot.  The 256-KiB size
@@ -92,15 +127,25 @@
 			zephyr,memory-attr = <DT_MEM_ARM_MPU_RAM_NOCACHE>;
 		};
 
-		/* Bank 1 holds the Cortex-M7 image. Bank 2 at 0x15080000 is
-		 * reserved for the Cortex-M4 image, so this region must stay
-		 * limited to 512 KiB or the two images overlap.
+		/* The SIP flash is programmed through boot ROM entry points
+		 * used by the vendor N32H78x_2048.FLM algorithm.  Bank 1 holds
+		 * the Cortex-M7 image; bank 2 at 0x15080000 is reserved for the
+		 * Cortex-M4 image, so this region must stay limited to 512 KiB
+		 * or the two images overlap.
 		 */
-		flash0: flash@15000000 {
-			compatible = "soc-nv-flash";
-			reg = <0x15000000 DT_SIZE_K(512)>;
-			write-block-size = <16>;
-			erase-block-size = <0x2000>;
+		flash_controller: flash-controller@1fff0000 {
+			compatible = "nsing,n32h7-flash-controller";
+			reg = <0x1FFF0000 0x10000>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			status = "okay";
+
+			flash0: flash@15000000 {
+				compatible = "soc-nv-flash";
+				reg = <0x15000000 DT_SIZE_K(512)>;
+				write-block-size = <16>;
+				erase-block-size = <0x1000>;
+			};
 		};
 
 		/* Address/IRQ facts reserved for the first dedicated drivers. */

@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+tests:
+  drivers.flash.n32h7_sip:
+    tags:
+      - flash
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+    harness: ztest

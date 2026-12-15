@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+config COMPARATOR_N32H7
+	bool "Nations N32H7 comparator driver"
+	default y
+	depends on COMPARATOR
+	depends on CLOCK_CONTROL
+	depends on DT_HAS_NSING_N32H7_COMP_ENABLED
+	select USE_NSING_COMP
+	help
+	  Enable the comparator (COMP) driver for the Nations N32H7 SoC.
+	  Each of the four comparators is a separate Zephyr comparator device.

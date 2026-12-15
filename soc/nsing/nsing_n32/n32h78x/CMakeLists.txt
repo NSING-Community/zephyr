@@ -55,6 +55,14 @@ if(CONFIG_SOC_N32H787_CM4)
       FILTER ".*\\.text.*"
       LOCATION SRAMCODE)
   endif()
+
+  if(CONFIG_SOC_FLASH_N32H7)
+    # The SIP flash driver must not execute from the flash it is erasing.
+    zephyr_code_relocate(
+      FILES ${ZEPHYR_BASE}/drivers/flash/flash_n32h7.c
+      FILTER ".*\\.text.*"
+      LOCATION SRAMCODE)
+  endif()
 else()
   # CM7 runs its code from ITCM: text is linked with its VMA in ITCM
   # (0x00000000) and its LMA in the xSPI Flash window, and copied to ITCM at
@@ -194,6 +202,14 @@ else()
   if(CONFIG_PINCTRL_N32H7)
     zephyr_code_relocate(
       FILES ${CMAKE_CURRENT_LIST_DIR}/pinctrl_soc.c
+      FILTER ".*\\.text.*"
+      LOCATION ITCM)
+  endif()
+
+  if(CONFIG_SOC_FLASH_N32H7)
+    # The SIP flash driver must not execute from the flash it is erasing.
+    zephyr_code_relocate(
+      FILES ${ZEPHYR_BASE}/drivers/flash/flash_n32h7.c
       FILTER ".*\\.text.*"
       LOCATION ITCM)
   endif()
