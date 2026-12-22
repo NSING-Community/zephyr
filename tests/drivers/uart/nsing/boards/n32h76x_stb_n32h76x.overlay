@@ -1,0 +1,31 @@
+/*
+ * Copyright (c) 2026 Nations Technologies
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	chosen {
+		/* Keep the log console on USART1; N32H765IIB7_STB V1.1
+		 * does not reserve PE2/PE3 for the cross-over test, so use
+		 * USART3 (PD8/PD9) and USART4 (PC6/PC7).
+		 */
+		zephyr,console = &usart1;
+		zephyr,uart-test = &usart3;
+		zephyr,uart-peer = &usart4;
+	};
+};
+
+&usart1 {
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&usart3 {
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&usart4 {
+	current-speed = <115200>;
+	status = "okay";
+};

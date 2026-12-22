@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+tests:
+  unit.nsing.n32h7_gpio_exti:
+    tags:
+      - nsing
+      - n32h7
+      - gpio
+      - pinctrl
+      - unit
+    type: unit
+    timeout: 60
+
+  unit.nsing.n32h7_gpio_exti.coverage:
+    tags:
+      - nsing
+      - n32h7
+      - gpio
+      - pinctrl
+      - unit
+      - coverage
+    type: unit
+    timeout: 60
+    extra_configs:
+      - CONFIG_COVERAGE=y

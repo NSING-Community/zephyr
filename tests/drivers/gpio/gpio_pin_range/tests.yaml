@@ -33,3 +33,43 @@ tests:
       - qemu_x86_64
     integration_platforms:
       - qemu_x86_64
+
+  drivers.gpio.pin_range.n32h7:
+    tags:
+      - drivers
+      - gpio
+    depends_on:
+      - gpio
+    harness: ztest
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    extra_configs:
+      - CONFIG_ASSERT=n
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+
+  drivers.gpio.pin_range.userspace.n32h7:
+    tags:
+      - drivers
+      - gpio
+      - userspace
+    depends_on:
+      - gpio
+    harness: ztest
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    filter: CONFIG_ARCH_HAS_USERSPACE
+    extra_configs:
+      - CONFIG_TEST_USERSPACE=y
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7

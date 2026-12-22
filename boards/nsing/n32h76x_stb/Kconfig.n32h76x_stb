@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_N32H76X_STB
+	select SOC_N32H76X

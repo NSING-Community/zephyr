@@ -9,3 +9,20 @@ tests:
       - rpi_pico2/rp2350a/m33_0
       - qemu_cortex_m3
       - qemu_cortex_a53
+
+  drivers.build_all.mbox.n32h7:
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_args: EXTRA_DTC_OVERLAY_FILE="n32h7.overlay"
+    extra_configs:
+      - CONFIG_MBOX_N32H7_DCMU=y
+      - CONFIG_N32H7_LOCK=y
+      - CONFIG_N32H7_DCMU_LOCK=y
+      - CONFIG_TEST_USERSPACE=n
+      - CONFIG_USERSPACE=n

@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-description: Nations Technologies N32H78x independent watchdog
+title: Nations N32H76x/N32H78x independent watchdog
 
+description: Nations N32H76x/N32H78x IWDG independent watchdog timer.
 compatible: "nsing,n32h7-iwdg"
 
 include: [base.yaml]
@@ -10,5 +11,15 @@ include: [base.yaml]
 properties:
   reg:
     required: true
+    description: IWDG register block.
   clocks:
     required: true
+    description: IWDG clock gate in the RCC controller.
+
+examples:
+  - |
+    iwdg: watchdog@40003000 {
+        compatible = "nsing,n32h7-iwdg";
+        reg = <0x40003000 0x100>;
+        clocks = <&rcc N32H7_CLOCK_IWDG>;
+    };

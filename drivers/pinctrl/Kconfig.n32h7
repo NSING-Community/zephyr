@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
 config PINCTRL_N32H7
-	bool "Nations N32H78x pin controller backend"
+	bool "Nations N32H7 pin controller backend"
 	default y
 	depends on DT_HAS_NSING_N32H7_PINCTRL_ENABLED
+	depends on CLOCK_CONTROL
 	help
-	  Enable the N32H78x AFIO/GPIO pinmux backend. This backend is separate
-	  from PINCTRL_N32, which is the legacy N32G45x AFIO implementation.
+	  Enable the N32H7 AFIO/GPIO pinmux backend for N32H76x and N32H78x.
+	  Separate from PINCTRL_N32 (legacy N32G45x).

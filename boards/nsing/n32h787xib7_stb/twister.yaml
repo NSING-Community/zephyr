@@ -9,6 +9,8 @@ toolchain:
 ram: 128
 flash: 512
 supported:
+  - gpio
+  - pinctrl
   - uart
   - watchdog
 vendor: nsing

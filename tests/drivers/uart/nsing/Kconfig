@@ -7,9 +7,9 @@ source "Kconfig.zephyr"
 
 config TEST_UART_N32H7
 	bool
-	default y if SOC_SERIES_N32H78X
+	default y if SOC_SERIES_N32H78X || SOC_SERIES_N32H76X
 	select UART_N32H7_INTERRUPT
 
 config TEST_UART_SKIP_RTS_CTS
 	bool
-	default y if SOC_SERIES_N32H78X
+	default y if SOC_SERIES_N32H78X || SOC_SERIES_N32H76X

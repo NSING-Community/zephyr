@@ -1,12 +1,13 @@
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-mainmenu "N32H78X bring-up sample"
+mainmenu "N32H7 bring-up sample"
 
 source "Kconfig.zephyr"
 
 config N32H78X_DCMU_TEST
 	bool "Run the isolated DCMU message test"
+	depends on SOC_SERIES_N32H78X
 	select N32H78X_DCMU_INIT
 	default n
 
@@ -25,3 +26,13 @@ config N32H7_IWDG_RESET_TEST
 	bool "Stop feeding IWDG after six cycles"
 	depends on WDT_N32H7_IWDG
 	default n
+
+config N32H7_RESET_INJECT_TEST
+	bool "Report and arm shared owner rows for reset-injection validation"
+	depends on N32H7_DUALCORE
+	default n
+	help
+	  Test-only bring-up mode: CM4 reports and arms its shared owner/valid
+	  rows at boot, and CM7 reports its self owner rows after reset, so
+	  run_reset_inject.py can verify owner/valid cleanup across a CM7 hot
+	  reset without affecting product configurations.

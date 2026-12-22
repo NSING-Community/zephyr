@@ -5,30 +5,27 @@
 
 / {
 	chosen {
-		/* Keep console traffic off the two UARTs under test. */
-		zephyr,console = &usart3;
-		zephyr,uart-test = &usart1;
-		zephyr,uart-peer = &usart2;
+		/* Keep the log console on USART1 and use the free USART4/USART5
+		 * pair for the cross-over test. USART3 PD8/PD9 is reserved for
+		 * the CM4 console.
+		 */
+		zephyr,console = &usart1;
+		zephyr,uart-test = &usart4;
+		zephyr,uart-peer = &usart5;
 	};
 };
 
 &usart1 {
-	pinctrl-0 = <&usart1_tx &usart1_rx>;
-	pinctrl-names = "default";
 	current-speed = <115200>;
 	status = "okay";
 };
 
-&usart2 {
-	pinctrl-0 = <&usart2_tx &usart2_rx>;
-	pinctrl-names = "default";
+&usart4 {
 	current-speed = <115200>;
 	status = "okay";
 };
 
-&usart3 {
-	pinctrl-0 = <&usart3_tx &usart3_rx>;
-	pinctrl-names = "default";
+&usart5 {
 	current-speed = <115200>;
 	status = "okay";
 };

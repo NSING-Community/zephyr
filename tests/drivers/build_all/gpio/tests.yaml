@@ -100,3 +100,45 @@ tests:
     integration_platforms:
       - qemu_cortex_a53
     extra_args: DTC_OVERLAY_FILE="virtio.overlay"
+
+  drivers.gpio.build.n32h7:
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+    depends_on:
+      - gpio
+    extra_args: EXTRA_DTC_OVERLAY_FILE="n32h7.overlay"
+    extra_configs:
+      - CONFIG_GPIO_N32H7=y
+      - CONFIG_TEST_USERSPACE=n
+      - CONFIG_USERSPACE=n
+
+  drivers.gpio.build.n32h7.minimal:
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+    depends_on:
+      - gpio
+    extra_args: EXTRA_DTC_OVERLAY_FILE="n32h7.overlay"
+    extra_configs:
+      - CONFIG_GPIO_N32H7=y
+      - CONFIG_GPIO_GET_CONFIG=n
+      - CONFIG_GPIO_GET_DIRECTION=n
+      - CONFIG_GPIO_ENABLE_DISABLE_INTERRUPT=n
+      - CONFIG_PM_DEVICE=n
+      - CONFIG_PM_DEVICE_RUNTIME=n
+      - CONFIG_GPIO_HOGS=n
+      - CONFIG_TEST_USERSPACE=n
+      - CONFIG_USERSPACE=n

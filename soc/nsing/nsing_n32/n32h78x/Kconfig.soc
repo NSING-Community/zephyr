@@ -3,6 +3,7 @@
 
 config SOC_SERIES_N32H78X
 	bool
+	select SOC_FAMILY_NSING_N32
 	select SOC_FAMILY_NSING_N32H7
 
 config SOC_SERIES
@@ -18,7 +19,3 @@ config SOC_N32H787_CM4
 
 config SOC
 	default "n32h787" if SOC_N32H787 || SOC_N32H787_CM4
-
-config SOC_FAMILY_NSING_N32H7
-	bool
-

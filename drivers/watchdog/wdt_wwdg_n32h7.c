@@ -54,7 +54,6 @@ static int n32_wwdg_install_timeout(const struct device *dev, const struct wdt_t
 {
 	const struct n32_wwdg_config *config = dev->config;
 	struct n32_wwdg_data *data = dev->data;
-	RCC_ClocksTypeDef clocks;
 	uint32_t pclk;
 	uint32_t prescaler;
 	uint64_t divider;
@@ -75,9 +74,9 @@ static int n32_wwdg_install_timeout(const struct device *dev, const struct wdt_t
 	/* The WWDG counter runs from PCLK1 on both instances, even though
 	 * WWDG1's reset and clock gate live in the AXI register group.
 	 */
-	RCC_GetClocksFreqValue(&clocks);
-	pclk = clocks.APB1ClkFreq;
-	if (pclk == 0U) {
+	if (clock_control_get_rate(config->clock,
+				   (clock_control_subsys_t)(uintptr_t)config->clock_id,
+				   &pclk) != 0 || pclk == 0U) {
 		return -EIO;
 	}
 
@@ -156,15 +155,16 @@ static int n32_wwdg_setup(const struct device *dev, uint8_t options)
 	n32_wwdg_set_debug_pause(config, (options & WDT_OPT_PAUSE_HALTED_BY_DBG) != 0U);
 	config->regs->STS = 0U;
 	NVIC_ClearPendingIRQ(config->irq);
-	/* EWINT has to be programmed while the watchdog is still stopped. It is
-	 * latched by the activation write, so enabling it after ACTB leaves the
-	 * early-wakeup interrupt permanently silent while the reset still fires.
+	/* Manual sequence: enable ACTB first, clear the early-wakeup flag, then
+	 * set CFG.EWINT (EWINT is set-only and cleared by reset).
 	 */
+	config->regs->CTRL = N32_WWDG_ENABLE_BIT | data->counter;
 	if (data->callback != NULL) {
+		config->regs->STS = 0U;
 		config->regs->CFG |= N32_WWDG_EWI_BIT;
+		NVIC_ClearPendingIRQ(config->irq);
 		irq_enable(config->irq);
 	}
-	config->regs->CTRL = N32_WWDG_ENABLE_BIT | data->counter;
 	data->started = true;
 	return 0;
 }
@@ -205,7 +205,6 @@ static int n32_wwdg_init(const struct device *dev)
 	} else {
 		RCC->CFG1 |= RCC_CFG1_WWDG2RSTEN;
 	}
-	config->regs->CFG &= ~N32_WWDG_EWI_BIT;
 	config->irq_config(dev);
 	return 0;
 }
@@ -217,7 +216,7 @@ static DEVICE_API(wdt, n32_wwdg_api) = {
 	.feed = n32_wwdg_feed,
 };
 
-#if defined(CONFIG_SOC_SERIES_N32H78X)
+#if defined(CONFIG_SOC_SERIES_N32H78X) || defined(CONFIG_SOC_SERIES_N32H76X)
 #define N32_WWDG_CLOCK_ID(n) DT_INST_CLOCKS_CELL(n, clkid)
 #else
 #define N32_WWDG_CLOCK_ID(n) DT_INST_CLOCKS_CELL(n, bits)

@@ -1,15 +1,44 @@
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-description: Nations N32H7 dual-core messaging unit
+title: Nations N32H78x DCMU mailbox controller
+
+description: |
+  N32H78x dual-core messaging unit (DCMU). Channels 0-2 are available to
+  applications through the Zephyr mbox API; channel 3 is reserved for the
+  single global N32H7 lock protocol (lock_id 0) when
+  CONFIG_N32H7_DCMU_LOCK is enabled.
 
 compatible: "nsing,n32h7-dcmu"
-
 include: [base.yaml, mailbox-controller.yaml]
 
 properties:
+  reg:
+    required: true
+    description: DCMU register block.
   interrupts:
     required: true
+    description: DCMU channel receive/transmit interrupt vectors.
+  nsing,lock-channel:
+    type: int
+    enum: [0, 1, 2, 3]
+    description: |
+      DCMU channel reserved for the n32h7_lock message protocol (lock_id 0).
+      This PR uses <3>. Only present on N32H78x board DTS overlays.
+  "#mbox-cells":
+    const: 1
+    required: true
+    description: One cell selecting the DCMU channel (0-2 for applications).
 
 mbox-cells:
   - channel
+
+examples:
+  - |
+    dcmu: mailbox@40000000 {
+        compatible = "nsing,n32h7-dcmu";
+        reg = <0x40000000 0x400>;
+        interrupts = <20 1>, <21 1>;
+        #mbox-cells = <1>;
+        nsing,lock-channel = <3>;
+    };

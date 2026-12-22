@@ -1,0 +1,152 @@
+# CM4 scenarios are executed with the quiet CM7 companion through
+# tests/drivers/gpio/nsing_n32h7_cm4/run_cm4_test.py; the runner CLI is
+# validated by drivers.gpio.nsing_n32h7_hw.runners.
+
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+tests:
+  drivers.gpio.nsing_n32h7:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+
+  drivers.gpio.nsing_n32h7.filter_bypass:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    extra_dtc_overlay_files:
+      - boards/nsing_n32h7_gpio.overlay
+      - boards/exti_bypass.overlay
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+
+  drivers.gpio.nsing_n32h7.pod_direct:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    extra_configs:
+      - CONFIG_N32H7_GPIO_POD_DIRECT_WRITE=y
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+
+  drivers.gpio.nsing_n32h7.cm7_local:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    extra_configs:
+      - CONFIG_N32H78X_START_M4=n
+      - CONFIG_N32H7_DCMU_LOCK=n
+      - CONFIG_N32H7_LOCK=n
+      - CONFIG_MBOX=n
+      - CONFIG_MBOX_N32H7_DCMU=n
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+
+  drivers.gpio.nsing_n32h7.hogs:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    extra_dtc_overlay_files:
+      - boards/nsing_n32h7_gpio.overlay
+      - boards/hogs.overlay
+    extra_configs:
+      - CONFIG_GPIO_HOGS=y
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+
+  drivers.gpio.nsing_n32h7.cm7_local_backend:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    extra_configs:
+      - CONFIG_N32H78X_START_M4=n
+      - CONFIG_N32H7_DCMU_LOCK=n
+      - CONFIG_N32H7_LOCK=y
+      - CONFIG_MBOX=n
+      - CONFIG_MBOX_N32H7_DCMU=n
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+
+  drivers.gpio.nsing_n32h7.asserts:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    extra_configs:
+      - CONFIG_ASSERT=y
+      - platform:n32h787xib7_stb/n32h787/cm4:CONFIG_ZTEST_ASSERT_VERBOSE=0
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4

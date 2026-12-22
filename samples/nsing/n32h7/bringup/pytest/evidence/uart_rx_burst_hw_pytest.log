@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Nations Technologies
+# Evidence captured 2026-12-22 on N32H787XIB7 STB
+# pytest test_uart_rx_burst.py real-board run on CM4 USART3 (1 passed)
+
+.
+1 passed in 8.88s

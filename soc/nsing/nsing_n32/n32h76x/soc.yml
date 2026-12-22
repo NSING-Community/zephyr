@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+family:
+- name: nsing_n32
+  series:
+  - name: n32h76x
+    socs:
+    - name: n32h76x

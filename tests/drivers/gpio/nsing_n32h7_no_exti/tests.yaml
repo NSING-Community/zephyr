@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+tests:
+  drivers.gpio.nsing_n32h7_no_exti:
+    tags:
+      - drivers
+      - gpio
+    harness: ztest
+    depends_on:
+      - gpio
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4

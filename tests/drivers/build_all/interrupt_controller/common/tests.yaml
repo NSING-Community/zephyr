@@ -19,3 +19,19 @@ tests:
   drivers.interrupt_controller.common.intc_dw.build:
     platform_allow:
       - intel_adsp/ace20_lnl
+  drivers.interrupt_controller.common.n32h7_exti.build:
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    depends_on:
+      - gpio
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_args: EXTRA_DTC_OVERLAY_FILE="n32h7.overlay"
+    extra_configs:
+      - CONFIG_INTC_EXTI_N32H7=y
+      - CONFIG_GPIO_INTC_N32H7=y

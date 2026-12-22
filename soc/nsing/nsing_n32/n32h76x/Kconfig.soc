@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_SERIES_N32H76X
+	bool
+	select SOC_FAMILY_NSING_N32
+	select SOC_FAMILY_NSING_N32H7
+
+config SOC_SERIES
+	default "n32h76x" if SOC_SERIES_N32H76X
+
+config SOC_N32H76X
+	bool
+	select SOC_SERIES_N32H76X
+	select SOC_FAMILY_NSING_N32H7
+
+config SOC
+	default "n32h76x" if SOC_N32H76X

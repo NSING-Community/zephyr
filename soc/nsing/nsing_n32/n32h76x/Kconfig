@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+# N32H76x single-core SoC configuration (shared N32H7 IP layer).
+
+config SOC_SERIES_N32H76X
+	bool
+	select HAS_NSING_HAL
+	select BUILD_OUTPUT_HEX
+	select PINCTRL
+	select ARM
+	select CPU_CORTEX_M7
+	select CPU_CORTEX_M_HAS_DWT
+	select CPU_HAS_ARM_MPU
+	select CPU_HAS_FPU
+	select CPU_HAS_FPU_DOUBLE_PRECISION
+	select CPU_HAS_ICACHE
+	select CPU_HAS_DCACHE
+	select SOC_EARLY_INIT_HOOK
+	select SOC_RESET_HOOK
+	help
+	  Nations N32H76x single-core Cortex-M7 SoC support.  The GPIO/EXTI/
+	  AFIO/RCC peripheral IP is shared with N32H78x and uses the same
+	  vendor standard peripheral library.
+
+config N32H76X_TCM_SIZE
+	hex "TCM split value programmed during SystemInit"
+	depends on SOC_SERIES_N32H76X
+	default 0x20
+	range 0x00 0x2F
+	help
+	  The N32H76x divides its 1 MiB TCM SRAM between ITCM, DTCM and AXI
+	  SRAM2/3 according to a value held in OTP. The vendor SystemInit()
+	  programs that value only when USING_TCM is defined; this option
+	  provides it, so an image does not inherit the split left behind by
+	  whatever ran on the part before.
+
+	  The value must describe the same split as the zephyr,itcm devicetree
+	  node, otherwise the boot copy would run past the end of ITCM. 0x20 is
+	  256 KiB ITCM, 256 KiB DTCM and 512 KiB AXI SRAM2/3; see ITCM_SIZE()
+	  in the vendor system_n32h7xx.c for the full table.
+
+
+config N32H76X_DISABLE_WFI
+	bool "Disable WFI in the N32H76x idle loop"
+	depends on SOC_SERIES_N32H76X
+	select ARM_ON_ENTER_CPU_IDLE_HOOK
+	default y
+	help
+	  N32H7 gates the CM7 clock in Sleep in a way that prevents reliable
+	  SWD/DAP access and normal idle operation after WFI. Keep this enabled
+	  for stable bring-up and debugging; disable only after the low-power
+	  path has been validated on target hardware.

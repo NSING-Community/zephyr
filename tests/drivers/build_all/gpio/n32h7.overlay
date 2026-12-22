@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2026 Nations Technologies
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&gpioa {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_b {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_c {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_d {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_e {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_f {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_g {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_h {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_i {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_j {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};
+
+&gpio_k {
+	compatible = "nsing,n32h7-gpio";
+	status = "okay";
+};

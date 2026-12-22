@@ -25,3 +25,19 @@ tests:
     platform_allow:
       - native_sim
       - native_sim/native/64
+
+  drivers.watchdog.build.n32h7:
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    depends_on:
+      - watchdog
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_configs:
+      - CONFIG_WDT_N32H7_IWDG=y
+      - CONFIG_WDT_N32H7_WWDG=y

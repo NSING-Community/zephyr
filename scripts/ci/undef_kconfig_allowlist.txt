@@ -13,6 +13,8 @@
 # This list is not for symbols defined in Zephyr modules or other external repos.
 #
 # zephyr-keep-sorted-start re(^\s+")
+# Example symbol in the N32H7 module porting guide.
+ADC_N32H7
 ALSO_MISSING
 # All ANDES_CLANG_USE_* are in cmake/toolchain/andes-clang/Kconfig
 # which is only included if Andes Clang is selected but

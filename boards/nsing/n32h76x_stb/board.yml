@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+board:
+  name: n32h76x_stb
+  full_name: N32H76X-STB (placeholder)
+  vendor: nsing
+  socs:
+    - name: n32h76x

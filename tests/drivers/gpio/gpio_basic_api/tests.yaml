@@ -199,3 +199,23 @@ tests:
       - CONFIG_PM=y
       - CONFIG_PM_DEVICE=y
       - CONFIG_ZTEST_NO_YIELD=n
+
+  drivers.gpio.2pin.n32h7:
+    tags:
+      - drivers
+      - gpio
+    depends_on:
+      - gpio
+    harness: ztest
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    harness_config:
+      fixture: gpio_loopback

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: N32H76X-STB
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+ram: 128
+flash: 512
+supported:
+  - gpio
+  - pinctrl
+  - uart
+  - watchdog
+vendor: nsing

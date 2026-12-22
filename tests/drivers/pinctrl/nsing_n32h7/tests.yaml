@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+tests:
+  drivers.pinctrl.nsing_n32h7:
+    tags:
+      - drivers
+      - pinctrl
+    harness: ztest
+    depends_on:
+      - pinctrl
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4

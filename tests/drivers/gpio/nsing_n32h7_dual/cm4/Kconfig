@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+source "Kconfig.zephyr"
+
+config N32H7_DUAL_STRESS_DURATION_MS
+	int "Dual-core mixed-load stress duration (ms)"
+	default 180000
+	range 1000 600000
+	help
+	  Duration of the dual-core mixed-load stress test in milliseconds.
+	  The default three-minute run exercises thousands of GPIO/EXTI/clock/PM/
+	  lock/mailbox operations on both cores; CI or nightly runs can override
+	  this value without changing test sources.

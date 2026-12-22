@@ -1,14 +1,43 @@
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-description: Nations N32H7 GPIO controller
+title: Nations N32H76x/N32H78x GPIO controller
+
+description: |
+  N32H76x/N32H78x GPIO port controller. Each port provides 16 pins except
+  GPIOK, which provides 8. The register block exposes PMODE/POTYPE/SR/PUPD/
+  PID/POD/PBSC/PBC/AFL/AFH/DS and is shared by both cores on N32H78x; pin
+  ownership and AFIO electrical configuration are coordinated by the shared
+  n32h7_gpioport layer.
+
 compatible: "nsing,n32h7-gpio"
-include: [gpio-controller.yaml, base.yaml]
+include: [base.yaml, gpio-controller.yaml]
 properties:
   reg:
     required: true
+    description: GPIO port register block (GPIOA..GPIOK, 0x400 stride).
   clocks:
     required: true
+    description: GPIO port clock gate in the RCC controller.
+  ngpios:
+    type: int
+    required: true
+    description: |
+      Number of implemented pins: 16 for GPIOA..GPIOJ, 8 for GPIOK. Pins
+      above this count must be rejected with -EINVAL by the driver.
+
 gpio-cells:
   - pin
   - flags
+
+examples:
+  - |
+    gpioa: gpio@58032800 {
+        compatible = "nsing,n32h7-gpio";
+        reg = <0x58032800 0x400>;
+        clocks = <&rcc N32H7_CLOCK_GPIOA>;
+        gpio-controller;
+        #gpio-cells = <2>;
+        ngpios = <16>;
+        status = "okay";
+    };

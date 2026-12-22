@@ -1,7 +1,13 @@
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-description: Nations Technologies N32H78x RCC clock controller
+title: Nations N32H76x/N32H78x RCC clock controller
+
+description: |
+  N32H76x/N32H78x reset and clock controller (RCC). Provides clock gates for
+  GPIO, EXTI/AFIO and peripherals on both the single-core N32H76x and the
+  dual-core N32H78x (CM7 and CM4 have separate clock-gate enable registers
+  where applicable).
 
 compatible: "nsing,n32h7-rcc"
 
@@ -10,10 +16,11 @@ include: [base.yaml, clock-controller.yaml]
 properties:
   reg:
     required: true
-
+    description: RCC register block.
   "#clock-cells":
     const: 1
-
+    required: true
+    description: One cell identifying the clock gate (N32H7_CLOCK_* IDs).
   clock-frequency:
     type: int
     required: true
@@ -21,3 +28,12 @@ properties:
 
 clock-cells:
   - clkid
+
+examples:
+  - |
+    rcc: rcc@40021000 {
+        compatible = "nsing,n32h7-rcc";
+        reg = <0x40021000 0x400>;
+        #clock-cells = <1>;
+        clock-frequency = <64000000>;
+    };

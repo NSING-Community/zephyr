@@ -4,7 +4,7 @@
 # CM7 owns the dual-core boot sequence.  Avoid a chip erase here: the CM4
 # image is stored in a separate xSPI window and must survive CM7 updates.
 if(CONFIG_BOARD_N32H787XIB7_STB_N32H787_CM7)
-  board_runner_args(jlink "--device=N32H787xIx7:CM7" "--speed=100" "--iface=SWD" "--no-erase")
+  board_runner_args(jlink "--device=N32H787XI_M7" "--speed=100" "--iface=SWD" "--no-erase")
 endif()
 
 # The CM4 image lives in the independent 0x15080000 xSPI window.  Do not use
@@ -15,7 +15,7 @@ endif()
 # state.
 if(CONFIG_BOARD_N32H787XIB7_STB_N32H787_CM4)
   board_runner_args(jlink
-    "--device=N32H787xIx7:CM4"
+    "--device=N32H787XI_M4"
     "--speed=100"
     "--iface=SWD"
     "--no-erase"

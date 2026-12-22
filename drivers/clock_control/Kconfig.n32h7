@@ -4,7 +4,8 @@
 config CLOCK_CONTROL_N32H7
 	bool "N32H7 clock control"
 	default y
-	depends on SOC_SERIES_N32H78X
+	depends on DT_HAS_NSING_N32H7_RCC_ENABLED
+	depends on CLOCK_CONTROL
 	help
-	  Provide the N32H7 peripheral gate controller and the current system
+	  Provide the N32H7 peripheral gate controller and current system
 	  clock rate to peripheral drivers.

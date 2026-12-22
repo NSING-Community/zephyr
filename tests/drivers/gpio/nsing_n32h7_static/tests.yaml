@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+tests:
+  drivers.gpio.nsing_n32h7_static:
+    tags:
+      - drivers
+      - gpio
+      - static
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    harness: pytest
+    platform_allow:
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim/native/64
+    required_applications:
+      - application: sample.basic.helloworld
+        path: $ZEPHYR_BASE/samples/hello_world
+        platform: native_sim/native/64
+      - application: drivers.gpio.nsing_n32h7
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h76x_stb/n32h76x
+      - application: drivers.gpio.nsing_n32h7
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.gpio.nsing_n32h7.cm7_local_backend
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7_l3
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7_l3
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7_l3
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7_l3
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.pinctrl.nsing_n32h7
+        path: $ZEPHYR_BASE/tests/drivers/pinctrl/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.pinctrl.nsing_n32h7
+        path: $ZEPHYR_BASE/tests/drivers/pinctrl/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.gpio.nsing_n32h7_no_exti
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7_no_exti
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7_no_exti
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7_no_exti
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.gpio.nsing_n32h7.filter_bypass
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7.filter_bypass
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.gpio.nsing_n32h7.pod_direct
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7.pod_direct
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.gpio.nsing_n32h7.asserts
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7.asserts
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.gpio.nsing_n32h7.hogs
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm7
+      - application: drivers.gpio.nsing_n32h7.hogs
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7
+        platform: n32h787xib7_stb/n32h787/cm4
+      - application: drivers.gpio.nsing_n32h7_dual
+        path: $ZEPHYR_BASE/tests/drivers/gpio/nsing_n32h7_dual
+        platform: n32h787xib7_stb/n32h787/cm7
+    harness_config:
+      pytest_root:
+        - pytest/test_static.py
+        - pytest/test_bindings.py
+
+  drivers.gpio.nsing_n32h7_hw.runners:
+    tags:
+      - drivers
+      - gpio
+      - hardware
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    harness: pytest
+    platform_allow:
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim/native/64
+    required_applications:
+      - application: sample.basic.helloworld
+        path: $ZEPHYR_BASE/samples/hello_world
+        platform: native_sim/native/64
+    harness_config:
+      pytest_root:
+        - pytest/test_hw_runners.py

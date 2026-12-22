@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
-description: Nations Technologies N32H78x window watchdog
+title: Nations N32H76x/N32H78x window watchdog
 
+description: Nations N32H76x/N32H78x WWDG window watchdog timer.
 compatible: "nsing,n32h7-wwdg"
 
 include: [base.yaml]
@@ -10,7 +11,19 @@ include: [base.yaml]
 properties:
   reg:
     required: true
+    description: WWDG register block.
   clocks:
     required: true
+    description: WWDG clock gate in the RCC controller.
   interrupts:
     required: true
+    description: WWDG early-wakeup interrupt vector.
+
+examples:
+  - |
+    wwdg: watchdog@40003400 {
+        compatible = "nsing,n32h7-wwdg";
+        reg = <0x40003400 0x100>;
+        clocks = <&rcc N32H7_CLOCK_WWDG>;
+        interrupts = <22 1>;
+    };

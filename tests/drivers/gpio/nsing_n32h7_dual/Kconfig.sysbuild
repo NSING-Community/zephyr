@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+source "share/sysbuild/Kconfig"
+
+config N32H7_CM4_TEST_IMAGE
+	bool "Build the Cortex-M4 companion test image"
+	depends on BOARD_N32H787XIB7_STB_N32H787_CM7
+	default y

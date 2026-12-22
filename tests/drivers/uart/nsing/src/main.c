@@ -11,9 +11,12 @@
 #define UART_DEV  DEVICE_DT_GET(DT_CHOSEN(zephyr_uart_test))
 #define UART_PEER DEVICE_DT_GET(DT_CHOSEN(zephyr_uart_peer))
 
-#if defined(CONFIG_SOC_SERIES_N32H78X)
-#define UART_TEST_TO_PEER_WIRING "USART1 PA9 (TX) to USART2 PD6 (RX)"
-#define UART_PEER_TO_TEST_WIRING "USART2 PD5 (TX) to USART1 PA10 (RX)"
+#if defined(CONFIG_SOC_SERIES_N32H76X)
+#define UART_TEST_TO_PEER_WIRING "USART3 PD8 (TX) to USART4 PC7 (RX)"
+#define UART_PEER_TO_TEST_WIRING "USART4 PC6 (TX) to USART3 PD9 (RX)"
+#elif defined(CONFIG_SOC_SERIES_N32H78X)
+#define UART_TEST_TO_PEER_WIRING "USART4 PC6 (TX) to USART5 PE2 (RX)"
+#define UART_PEER_TO_TEST_WIRING "USART5 PE3 (TX) to USART4 PC7 (RX)"
 #else
 #define UART_TEST_TO_PEER_WIRING "USART1 PA9 (TX) to USART2 PA3 (RX)"
 #define UART_PEER_TO_TEST_WIRING "USART2 PA2 (TX) to USART1 PA10 (RX)"
@@ -241,11 +244,11 @@ ZTEST(uart_nsing, test_unsupported_configuration)
 /** @brief Verify bidirectional transfers with RTS/CTS flow control. */
 ZTEST(uart_nsing, test_rts_cts_configuration)
 {
-#if defined(CONFIG_TEST_UART_SKIP_RTS_CTS)
-	TC_PRINT("SKIP: H78 board test wiring does not expose RTS/CTS\n");
-	ztest_test_skip();
-	return;
-#endif
+	if (IS_ENABLED(CONFIG_TEST_UART_SKIP_RTS_CTS)) {
+		TC_PRINT("SKIP: H78 board test wiring does not expose RTS/CTS\n");
+		ztest_test_skip();
+		return;
+	}
 	struct uart_config requested = boot_config;
 	struct uart_config peer_boot;
 	struct uart_config peer_requested;

@@ -468,6 +468,14 @@ Other notable changes
 
   * NXP RW61x hwinfo reports PM4 wakeup resets as :c:macro:`RESET_LOW_POWER_WAKE`.
 
+* GPIO
+
+  * Added N32H7 GPIO, pinctrl and EXTI drivers shared by the single-core
+    N32H76x series and the dual-core N32H78x series, covering ANAEN/HS/DS pad
+    configuration, controller/child pinctrl bindings, owner-aware PM
+    save/restore and a DCMU channel 3 single-global-lock backend.  See
+    :ref:`n32h787xib7_stb` and :ref:`n32h76x_stb` for details.
+
 * I2S
 
   * New :c:macro:`I2S_FMT_DATA_FORMAT_PDM` data format for controllers that convert PCM samples

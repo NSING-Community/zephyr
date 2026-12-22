@@ -1,0 +1,36 @@
+/*
+ * Copyright (c) 2026 Nations Technologies
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&gpioa {
+	status = "okay";
+};
+
+&gpio_b {
+	status = "okay";
+};
+
+&gpio_c {
+	status = "okay";
+};
+
+&gpio_d {
+	status = "okay";
+};
+
+&gpio_e {
+	status = "okay";
+};
+
+&gpio_f {
+	status = "okay";
+};
+
+&gpio_g {
+	status = "okay";
+};
+
+&gpio_h {
+	status = "okay";
+};

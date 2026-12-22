@@ -94,7 +94,7 @@ static int n32_iwdg_setup(const struct device *dev, uint8_t options)
 	struct n32_iwdg_data *data = dev->data;
 	uint32_t start;
 
-	if (options != 0U) {
+	if ((options & ~WDT_OPT_PAUSE_HALTED_BY_DBG) != 0U) {
 		return -ENOTSUP;
 	}
 	if (data->started) {
@@ -106,12 +106,58 @@ static int n32_iwdg_setup(const struct device *dev, uint8_t options)
 	if (config->clock != NULL && clock_control_on(config->clock, config->clock_id) != 0) {
 		return -EIO;
 	}
+#if defined(CORE_CM4)
+	volatile uint32_t *dbg_fz = &DBG->M4APB5FZ;
+#else
+	volatile uint32_t *dbg_fz = &DBG->M7APB5FZ;
+#endif
+	{
+		uint32_t stop_bit = (config->regs == IWDG1) ?
+			DBG_M7APB5FZ_IWDG1_STOP : DBG_M7APB5FZ_IWDG2_STOP;
+
+		if ((options & WDT_OPT_PAUSE_HALTED_BY_DBG) != 0U) {
+			*dbg_fz |= stop_bit;
+		} else {
+			*dbg_fz &= ~stop_bit;
+		}
+	}
+
+	/* RCC_BDCTRL is in the backup domain: the PWR clock must be running
+	 * and PWR_SYSCTRL1.DBKP set before modifying it.
+	 */
+	bool pwr_was_on = (RCC->AHB5EN2 & RCC_AHB5EN2_PWREN) != 0U;
+	uint32_t sysctrl1;
+
+	if (!pwr_was_on) {
+		RCC->AHB5EN2 |= RCC_AHB5EN2_PWREN;
+		__asm__ volatile("dsb sy" ::: "memory");
+	}
+	sysctrl1 = PWR->SYSCTRL1;
+	if ((sysctrl1 & PWR_SYSCTRL1_DBKP) == 0U) {
+		PWR->SYSCTRL1 = sysctrl1 | PWR_SYSCTRL1_DBKP;
+		__asm__ volatile("dsb sy" ::: "memory");
+	}
+
 	RCC->BDCTRL |= RCC_BDCTRL_LSIEN | RCC_BDCTRL_LSIRDEN;
 	start = k_uptime_get_32();
 	while ((RCC->BDCTRL & RCC_BDCTRL_LSIRDF) == 0U) {
 		if ((k_uptime_get_32() - start) > 100U) {
+			if ((sysctrl1 & PWR_SYSCTRL1_DBKP) == 0U) {
+				PWR->SYSCTRL1 &= ~PWR_SYSCTRL1_DBKP;
+			}
+			if (!pwr_was_on) {
+				RCC->AHB5EN2 &= ~RCC_AHB5EN2_PWREN;
+			}
 			return -EIO;
 		}
+	}
+	if ((sysctrl1 & PWR_SYSCTRL1_DBKP) == 0U) {
+		PWR->SYSCTRL1 &= ~PWR_SYSCTRL1_DBKP;
+		__asm__ volatile("dsb sy" ::: "memory");
+	}
+	if (!pwr_was_on) {
+		RCC->AHB5EN2 &= ~RCC_AHB5EN2_PWREN;
+		__asm__ volatile("dsb sy" ::: "memory");
 	}
 
 	config->regs->KEY = N32_IWDG_KEY_WRITE_ENABLE;
@@ -164,7 +210,7 @@ static DEVICE_API(wdt, n32_iwdg_api) = {
 	.feed = n32_iwdg_feed,
 };
 
-#if defined(CONFIG_SOC_SERIES_N32H78X)
+#if defined(CONFIG_SOC_SERIES_N32H78X) || defined(CONFIG_SOC_SERIES_N32H76X)
 #define N32_IWDG_CLOCK_ID(n) DT_INST_CLOCKS_CELL(n, clkid)
 #else
 #define N32_IWDG_CLOCK_ID(n) 0U

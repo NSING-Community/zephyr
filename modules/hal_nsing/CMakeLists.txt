@@ -6,7 +6,7 @@
 
 if(CONFIG_HAS_NSING_HAL)
 
-  if(CONFIG_SOC_SERIES_N32H78X)
+  if(CONFIG_SOC_SERIES_N32H78X OR CONFIG_SOC_SERIES_N32H76X)
     set(nsing_soc_dir     ${ZEPHYR_HAL_NSING_MODULE_DIR}/n32h78x)
     set(nsing_std_dir     ${nsing_soc_dir}/n32h7xx_std_periph_driver)
     set(nsing_std_src_dir ${nsing_std_dir}/src)
@@ -27,7 +27,7 @@ if(CONFIG_HAS_NSING_HAL)
   # N32G45X: chip selection macro required by n32g45x.h (#ifdef N32G45X)
   # N32G457_ETH: n32g45x_conf.h selects n32g457_eth.h based on this
   # USE_STDPERIPH_DRIVER: enables the standard peripheral library code
-  if(CONFIG_SOC_SERIES_N32H78X)
+  if(CONFIG_SOC_SERIES_N32H78X OR CONFIG_SOC_SERIES_N32H76X)
     zephyr_compile_definitions(N32H78x USE_STDPERIPH_DRIVER)
   else()
     zephyr_compile_definitions(N32G45X N32G457_ETH USE_STDPERIPH_DRIVER)
@@ -59,7 +59,7 @@ if(CONFIG_HAS_NSING_HAL)
   # equivalents for several legacy N32G modules (BKP, CAN, FLASH, OPAMP,
   # QSPI, SDIO and TSC), so keep the two source maps explicit.
   zephyr_library_sources_ifdef(CONFIG_USE_NSING_MISC ${nsing_std_src_dir}/misc.c)
-  if(CONFIG_SOC_SERIES_N32H78X)
+  if(CONFIG_SOC_SERIES_N32H78X OR CONFIG_SOC_SERIES_N32H76X)
     zephyr_library_sources_ifdef(CONFIG_USE_NSING_ADC   ${nsing_std_src_dir}/n32h7xx_adc.c)
     zephyr_library_sources_ifdef(CONFIG_USE_NSING_COMP  ${nsing_std_src_dir}/n32h7xx_comp.c)
     zephyr_library_sources_ifdef(CONFIG_USE_NSING_CRC   ${nsing_std_src_dir}/n32h7xx_crc.c)

@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Nations Technologies
+# Evidence captured 2026-12-22 on N32H787XIB7 STB
+# CM4 L2 default ztest console (43 PASS / 1 SKIP / 44)
+
+*** Booting Zephyr OS build 86df8efbcf5c ***
+Running TESTSUITE gpio_n32h7
+===================================================================
+START - test_boot_hogs
+ SKIP - test_boot_hogs in 0.106 seconds
+===================================================================
+START - test_bus_t01_16bit_access
+ PASS - test_bus_t01_16bit_access in 0.128 seconds
+===================================================================
+START - test_clk_t04_t05_boot_and_concurrent_gates
+ PASS - test_clk_t04_t05_boot_and_concurrent_gates in 12.172 seconds
+===================================================================
+START - test_clock_and_pm_save_restore
+ PASS - test_clock_and_pm_save_restore in 0.135 seconds
+===================================================================
+START - test_exti_all_lines_runtime
+ PASS - test_exti_all_lines_runtime in 0.326 seconds
+===================================================================
+START - test_exti_callbacks
+ PASS - test_exti_callbacks in 0.133 seconds
+===================================================================
+START - test_exti_filter_bypass_and_pm_resume_idempotent
+ PASS - test_exti_filter_bypass_and_pm_resume_idempotent in 0.090 seconds
+===================================================================
+START - test_exti_gpio_and_non_gpio
+ PASS - test_exti_gpio_and_non_gpio in 0.140 seconds
+===================================================================
+START - test_exti_info_table
+ PASS - test_exti_info_table in 0.091 seconds
+===================================================================
+START - test_exti_t01_t02_t03_t04_t17_line_ops
+ PASS - test_exti_t01_t02_t03_t04_t17_line_ops in 0.164 seconds
+===================================================================
+START - test_exti_t05_t06_t07_sources_and_drc
+ PASS - test_exti_t05_t06_t07_sources_and_drc in 0.147 seconds
+===================================================================
+START - test_exti_t05_t06_t07_t13_t17_t18
+ PASS - test_exti_t05_t06_t07_t13_t17_t18 in 0.166 seconds
+===================================================================
+START - test_exti_t08_t11_t13_t15_tssel_filter_event
+ PASS - test_exti_t08_t11_t13_t15_tssel_filter_event in 0.095 seconds
+===================================================================
+START - test_exti_t19_concurrent_lines
+ PASS - test_exti_t19_concurrent_lines in 3.162 seconds
+===================================================================
+START - test_exti_table_full
+ PASS - test_exti_table_full in 0.140 seconds
+===================================================================
+START - test_exti_trigger_matrix_and_negative
+ PASS - test_exti_trigger_matrix_and_negative in 0.452 seconds
+===================================================================
+START - test_exti_tssel_and_info
+ PASS - test_exti_tssel_and_info in 0.079 seconds
+===================================================================
+START - test_flags_and_registers
+ PASS - test_flags_and_registers in 0.139 seconds
+===================================================================
+START - test_get_config_and_direction
+ PASS - test_get_config_and_direction in 0.115 seconds
+===================================================================
+START - test_gpio_int_mode_matrix
+ PASS - test_gpio_int_mode_matrix in 0.100 seconds
+===================================================================
+START - test_gpio_int_unconfigured_modes
+ PASS - test_gpio_int_unconfigured_modes in 0.087 seconds
+===================================================================
+START - test_gpio_pm_action
+ PASS - test_gpio_pm_action in 0.101 seconds
+===================================================================
+START - test_gpio_t01_output_initial_and_pod
+ PASS - test_gpio_t01_output_initial_and_pod in 0.105 seconds
+===================================================================
+START - test_gpio_t02_t03_input_pull_disconnect
+ PASS - test_gpio_t02_t03_input_pull_disconnect in 0.121 seconds
+===================================================================
+START - test_gpio_t04_t05_port_data_and_initial_value
+ PASS - test_gpio_t04_t05_port_data_and_initial_value in 0.115 seconds
+===================================================================
+START - test_gpio_t04_t06_t07_t08_api_errors
+ PASS - test_gpio_t04_t06_t07_t08_api_errors in 0.107 seconds
+===================================================================
+START - test_gpio_t07_t08_get_config_and_reserved_pupd
+ PASS - test_gpio_t07_t08_get_config_and_reserved_pupd in 0.153 seconds
+===================================================================
+START - test_gpio_t09_swie_and_mask
+ PASS - test_gpio_t09_swie_and_mask in 0.091 seconds
+===================================================================
+START - test_gpio_t10_t11_range_and_reserved
+ PASS - test_gpio_t10_t11_range_and_reserved in 0.095 seconds
+===================================================================
+START - test_gpio_t12_callbacks_add_remove
+ PASS - test_gpio_t12_callbacks_add_remove in 0.077 seconds
+===================================================================
+START - test_gpio_t13_t14_t15_t16_interrupt_modes
+ PASS - test_gpio_t13_t14_t15_t16_interrupt_modes in 0.106 seconds
+===================================================================
+START - test_gpio_t18_concurrent_configure
+ PASS - test_gpio_t18_concurrent_configure in 4.401 seconds
+===================================================================
+START - test_gpio_t19_t20_pm_and_clock_refs
+ PASS - test_gpio_t19_t20_pm_and_clock_refs in 2.159 seconds
+===================================================================
+START - test_invalid_flags_and_range
+ PASS - test_invalid_flags_and_range in 0.087 seconds
+===================================================================
+START - test_isr_lock_busy_pbsc
+ PASS - test_isr_lock_busy_pbsc in 0.091 seconds
+===================================================================
+START - test_lock_api
+ PASS - test_lock_api in 0.079 seconds
+===================================================================
+START - test_negative_api_errors
+ PASS - test_negative_api_errors in 0.090 seconds
+===================================================================
+START - test_pinctrl_gpioport
+ PASS - test_pinctrl_gpioport in 0.110 seconds
+===================================================================
+START - test_pm_pend_not_restored
+ PASS - test_pm_pend_not_restored in 0.096 seconds
+===================================================================
+START - test_pm_t01_t03_save_restore_and_lpen
+ PASS - test_pm_t01_t03_save_restore_and_lpen in 0.133 seconds
+===================================================================
+START - test_pm_t02_exti_t16_stop_register_retention
+ PASS - test_pm_t02_exti_t16_stop_register_retention in 0.121 seconds
+===================================================================
+START - test_pm_t05_exti_resume_idempotent
+ PASS - test_pm_t05_exti_resume_idempotent in 0.102 seconds
+===================================================================
+START - test_pmode_switch_register_states
+ PASS - test_pmode_switch_register_states in 0.132 seconds
+===================================================================
+START - test_port_ops
+ PASS - test_port_ops in 0.097 seconds
+===================================================================
+TESTSUITE gpio_n32h7 succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [gpio_n32h7]: pass = 43, fail = 0, skip = 1, total = 44 duration = 26.936 seconds
+ - SKIP - [gpio_n32h7.test_boot_hogs] duration = 0.106 seconds
+ - PASS - [gpio_n32h7.test_bus_t01_16bit_access] duration = 0.128 seconds
+ - PASS - [gpio_n32h7.test_clk_t04_t05_boot_and_concurrent_gates] duration = 12.172 seconds
+ - PASS - [gpio_n32h7.test_clock_and_pm_save_restore] duration = 0.135 seconds
+ - PASS - [gpio_n32h7.test_exti_all_lines_runtime] duration = 0.326 seconds
+ - PASS - [gpio_n32h7.test_exti_callbacks] duration = 0.133 seconds
+ - PASS - [gpio_n32h7.test_exti_filter_bypass_and_pm_resume_idempotent] duration = 0.090 seconds
+ - PASS - [gpio_n32h7.test_exti_gpio_and_non_gpio] duration = 0.140 seconds
+ - PASS - [gpio_n32h7.test_exti_info_table] duration = 0.091 seconds
+ - PASS - [gpio_n32h7.test_exti_t01_t02_t03_t04_t17_line_ops] duration = 0.164 seconds
+ - PASS - [gpio_n32h7.test_exti_t05_t06_t07_sources_and_drc] duration = 0.147 seconds
+ - PASS - [gpio_n32h7.test_exti_t05_t06_t07_t13_t17_t18] duration = 0.166 seconds
+ - PASS - [gpio_n32h7.test_exti_t08_t11_t13_t15_tssel_filter_event] duration = 0.095 seconds
+ - PASS - [gpio_n32h7.test_exti_t19_concurrent_lines] duration = 3.162 seconds
+ - PASS - [gpio_n32h7.test_exti_table_full] duration = 0.140 seconds
+ - PASS - [gpio_n32h7.test_exti_trigger_matrix_and_negative] duration = 0.452 seconds
+ - PASS - [gpio_n32h7.test_exti_tssel_and_info] duration = 0.079 seconds
+ - PASS - [gpio_n32h7.test_flags_and_registers] duration = 0.139 seconds
+ - PASS - [gpio_n32h7.test_get_config_and_direction] duration = 0.115 seconds
+ - PASS - [gpio_n32h7.test_gpio_int_mode_matrix] duration = 0.100 seconds
+ - PASS - [gpio_n32h7.test_gpio_int_unconfigured_modes] duration = 0.087 seconds
+ - PASS - [gpio_n32h7.test_gpio_pm_action] duration = 0.101 seconds
+ - PASS - [gpio_n32h7.test_gpio_t01_output_initial_and_pod] duration = 0.105 seconds
+ - PASS - [gpio_n32h7.test_gpio_t02_t03_input_pull_disconnect] duration = 0.121 seconds
+ - PASS - [gpio_n32h7.test_gpio_t04_t05_port_data_and_initial_value] duration = 0.115 seconds
+ - PASS - [gpio_n32h7.test_gpio_t04_t06_t07_t08_api_errors] duration = 0.107 seconds
+ - PASS - [gpio_n32h7.test_gpio_t07_t08_get_config_and_reserved_pupd] duration = 0.153 seconds
+ - PASS - [gpio_n32h7.test_gpio_t09_swie_and_mask] duration = 0.091 seconds
+ - PASS - [gpio_n32h7.test_gpio_t10_t11_range_and_reserved] duration = 0.095 seconds
+ - PASS - [gpio_n32h7.test_gpio_t12_callbacks_add_remove] duration = 0.077 seconds
+ - PASS - [gpio_n32h7.test_gpio_t13_t14_t15_t16_interrupt_modes] duration = 0.106 seconds
+ - PASS - [gpio_n32h7.test_gpio_t18_concurrent_configure] duration = 4.401 seconds
+ - PASS - [gpio_n32h7.test_gpio_t19_t20_pm_and_clock_refs] duration = 2.159 seconds
+ - PASS - [gpio_n32h7.test_invalid_flags_and_range] duration = 0.087 seconds
+ - PASS - [gpio_n32h7.test_isr_lock_busy_pbsc] duration = 0.091 seconds
+ - PASS - [gpio_n32h7.test_lock_api] duration = 0.079 seconds
+ - PASS - [gpio_n32h7.test_negative_api_errors] duration = 0.090 seconds
+ - PASS - [gpio_n32h7.test_pinctrl_gpioport] duration = 0.110 seconds
+ - PASS - [gpio_n32h7.test_pm_pend_not_restored] duration = 0.096 seconds
+ - PASS - [gpio_n32h7.test_pm_t01_t03_save_restore_and_lpen] duration = 0.133 seconds
+ - PASS - [gpio_n32h7.test_pm_t02_exti_t16_stop_register_retention] duration = 0.121 seconds
+ - PASS - [gpio_n32h7.test_pm_t05_exti_resume_idempotent] duration = 0.102 seconds
+ - PASS - [gpio_n32h7.test_pmode_switch_register_states] duration = 0.132 seconds
+ - PASS - [gpio_n32h7.test_port_ops] duration = 0.097 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL

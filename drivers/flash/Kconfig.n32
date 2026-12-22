@@ -4,7 +4,7 @@
 config SOC_FLASH_N32
 	bool "Nations Technologies N32 flash driver"
 	default y
-	depends on SOC_FAMILY_NSING_N32
+	depends on SOC_FAMILY_NSING_N32 && !SOC_FAMILY_NSING_N32H7
 	depends on DT_HAS_NSING_N32_FLASH_CONTROLLER_ENABLED
 	select FLASH_HAS_DRIVER_ENABLED
 	select FLASH_HAS_EXPLICIT_ERASE

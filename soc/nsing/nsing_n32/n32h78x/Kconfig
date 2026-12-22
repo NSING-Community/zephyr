@@ -23,6 +23,108 @@ config SOC_SERIES_N32H78X
 	  Nations N32H78x dual-core SoC support. CM7 and CM4 are built as separate
 	  images; this is not a symmetric-MP target.
 
+config N32H7_DUALCORE
+	bool
+	depends on SOC_SERIES_N32H78X
+	default y
+	help
+	  Dual-core N32H78x path (shared control v3 owner/peer, EXTI bank
+	  selection, DCMU lock backend).  Always n on N32H76x single-core.
+
+config N32H7_LOCK
+	bool "N32H7 shared-resource global lock API"
+	depends on SOC_SERIES_N32H78X
+	default y if SOC_N32H787_CM4 || N32H78X_START_M4
+	default n
+	help
+	  Thin global lock API used by GPIO/AFIO/EXTI/RCC/reset register RMW
+	  on N32H78x.  On N32H76x this symbol does not exist and the API
+	  compiles to inline no-ops.  If N32H7_DCMU_LOCK is disabled a local
+	  irq_lock-based backend is selected (zero messages; only valid before
+	  CM7 releases CM4 or on CM7-only/START_M4=n builds).  CM4 always runs
+	  as a companion started/released by CM7 (no standalone).
+
+config N32H7_DCMU_LOCK
+	bool "N32H7 DCMU channel 3 message-protocol global lock (lock_id 0)"
+	depends on N32H7_LOCK
+	depends on MBOX_N32H7_DCMU
+	depends on DT_HAS_NSING_N32H7_DCMU_ENABLED
+	default y if SOC_N32H787_CM4 || N32H78X_START_M4
+	default y
+	help
+	  Use DCMU channel 3 for a single global logical lock (lock_id 0)
+	  between CM7 (manager) and CM4 (client).  Application mbox keeps
+	  channels 0..2.  SEMA4 is never used (IP bug).
+
+config N32H7_DCMU_MBOX_INIT_PRIORITY
+	int "DCMU mbox driver init priority (with lock channel)"
+	depends on N32H7_DCMU_LOCK
+	default 26
+	range 1 999
+	help
+	  Initialization priority of the DCMU mailbox driver when channel 3
+	  is reserved for the global lock.  Must run before the lock backend
+	  and the GPIO/EXTI clients.
+
+config N32H7_DCMU_LOCK_INIT_PRIORITY
+	int "N32H7 global lock init priority"
+	depends on N32H7_LOCK
+	default 28
+	range 1 999
+	help
+	  Initialization priority of the DCMU channel 3 global lock backend.
+	  Must run after the DCMU mailbox driver and before GPIO/EXTI/clock
+	  clients that acquire the global lock.
+
+config N32H7_DCMU_LOCK_TIMEOUT_MS
+	int "Global lock blocking wait timeout (ms)"
+	depends on N32H7_DCMU_LOCK
+	default 100
+	range 1 60000
+	help
+	  Maximum time a thread waits for the CM7/CM4 global lock before
+	  returning -ETIMEDOUT.  Interrupt-context try operations never sleep.
+
+config N32H7_DCMU_LOCK_TRY_POLL_LOOPS
+	int "CM4 try_acquire direct RFF3 poll budget (loop iterations)"
+	depends on N32H7_DCMU_LOCK
+	default 2000
+	range 1 1000000
+	help
+	  Bounded poll iterations while holding state_lock with local IRQs
+	  masked.  Must be calibrated on target so worst-case ISR latency is
+	  bounded and measured (LCK-T05/T21, Q-L1).
+
+config N32H7_DCMU_LOCK_ACQUIRE_POLL_LOOPS
+	int "Non-sleeping acquire poll budget (loop iterations)"
+	depends on N32H7_DCMU_LOCK
+	default 200000
+	range 1 10000000
+	help
+	  Poll iterations used by the bounded non-sleeping acquire path (for
+	  example early boot or IRQ-disabled fallback) before returning
+	  -EBUSY.  It bounds worst-case latency when a peer does not respond.
+
+config N32H7_DCMU_LOCK_DIAG
+	bool "Global lock diagnostic counters"
+	depends on N32H7_DCMU_LOCK
+	default y
+	help
+	  Keep per-core lock statistics (acquire/try counts, protocol errors,
+	  stale/duplicate messages, TXQ overflow and latency counters) and
+	  publish them to the shared control block for tests and debug.
+	  Disable to reduce RAM/code size on production images.
+
+config N32H7_DCMU_LOCK_QUIESCE
+	bool "Quiesce global lock before system low-power entry"
+	depends on N32H7_DCMU_LOCK
+	default y
+	help
+	  Check owner/TXQ/TEF3/RFF3 and the DCMU EPF (event pending) state
+	  before STOP; abort low-power entry when the lock is held or a
+	  message is in flight.  When disabled, product PM policy must
+	  coordinate both cores externally.
+
 config N32H78X_TCM_SIZE
 	hex "TCM split value programmed during SystemInit"
 	depends on SOC_SERIES_N32H78X
@@ -42,21 +144,26 @@ config N32H78X_TCM_SIZE
 
 config N32H78X_START_M4
 	bool "Start Cortex-M4 from the Cortex-M7 image"
-	depends on SOC_SERIES_N32H78X
+	depends on SOC_SERIES_N32H78X && !SOC_N32H787_CM4 && DT_HAS_NSING_N32H7_DCMU_ENABLED
+	select MBOX
+	select MBOX_N32H7_DCMU
 	default n
 	help
-	  Experimental. Release CM4 from reset during POST_KERNEL using the
-	  independent image linked at 0x15080000. Keep disabled until that image,
-	  its vector table and shared-memory/cache protocol have been validated.
+	  Release the independently linked CM4 image from reset during
+	  POST_KERNEL after the global lock manager is ready and the CM7 ready
+	  state has been published.  The CM4 image is paired through sysbuild;
+	  CM4 has no standalone mode.
 
 config N32H78X_CM4_WAIT_FOR_CM7
-	bool "Hold CM4 until CM7 publishes ready"
+	bool
 	depends on SOC_N32H787_CM4
+	select MBOX
+	select MBOX_N32H7_DCMU
 	default y
 	help
-	  Make the CM4 early-init hook wait for the CM7 image to finish system
-	  and shared-memory initialization. Disable only for standalone CM4
-	  bring-up where CM7 is not present.
+	  Mandatory: CM4 is started and released by CM7 and must wait for the
+	  CM7 ready state before touching shared peripherals.  There is no
+	  standalone CM4 configuration.
 
 config N32H78X_CM4_BOOT_TIMEOUT_LOOPS
 	int "CM4 wait loops for CM7 ready"
@@ -74,8 +181,7 @@ config N32H78X_DCMU_INIT
 	default n
 	help
 	  Enable the dual-core mailbox clock and reset pulse during early SoC
-	  initialization. Keep disabled until DCMU access and MPU setup are
-	  validated on the target.
+	  initialization.
 
 config N32H78X_DISABLE_WFI
 	bool "Disable WFI in the N32H78x idle loop"
@@ -96,5 +202,3 @@ config N32H78X_DEBUG_LOW_POWER
 	  Set the N32H7 DBG sleep/stop/standby bits for both CPUs so SWD can
 	  continue to inspect a low-power test image. This increases current and
 	  must remain disabled in production power measurements.
-
-

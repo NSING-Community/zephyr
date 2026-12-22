@@ -5,7 +5,7 @@ config UART_N32
 	bool "N32 MCU uart driver"
 	default y
 	depends on SERIAL
-	depends on SOC_FAMILY_NSING_N32
+	depends on SOC_FAMILY_NSING_N32 && !SOC_FAMILY_NSING_N32H7
 	select SERIAL_HAS_DRIVER
 	select USE_NSING_USART
 	select SERIAL_SUPPORT_INTERRUPT

@@ -10,6 +10,15 @@ tests:
       - nsing
     platform_allow:
       - n32g45xml_stb/n32g457
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
       - n32h787xib7_stb/n32h787/cm7
       - n32h787xib7_stb/n32h787/cm4
     harness: ztest
+    depends_on:
+      - uart
+    timeout: 60
+    min_ram: 32
+    min_flash: 64

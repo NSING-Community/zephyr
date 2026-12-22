@@ -1,0 +1,20 @@
+/*
+ * Copyright (c) 2026 Nations Technologies
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	resources {
+		compatible = "test-gpio-enable-disable-interrupt";
+		irq-gpios = <&gpio_emul0 0 0>;
+	};
+
+	gpio_emul0: gpio_emul0 {
+		compatible = "zephyr,gpio-emul";
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <1>;
+		rising-edge;
+		status = "okay";
+	};
+};

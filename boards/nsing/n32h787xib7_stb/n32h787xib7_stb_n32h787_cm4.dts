@@ -7,8 +7,8 @@
 #include <nsing/n32h78x/n32h787_cm4.dtsi>
 
 / {
-	model = "N32H787XIB7-STB Cortex-M4";
 	compatible = "nsing,n32h787xib7-stb-cm4";
+	model = "N32H787XIB7-STB Cortex-M4";
 
 	chosen {
 		zephyr,sram = &sram0;
@@ -19,5 +19,13 @@
 
 &usart3 {
 	current-speed = <115200>;
+	status = "okay";
+};
+
+&dcmu {
+	nsing,lock-channel = <3>;
+};
+
+&gpioa {
 	status = "okay";
 };

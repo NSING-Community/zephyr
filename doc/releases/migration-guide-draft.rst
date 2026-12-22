@@ -565,6 +565,16 @@ GPIO
   ``GPIO_INT_WAKEUP`` must enable :kconfig:option:`CONFIG_WUC`,
   otherwise the interrupt configuration returns ``-ENOTSUP``.
 
+* N32H7 GPIO and pinctrl
+
+  * The N32H7 pinctrl devicetree binding now uses controller/child group nodes
+    (``pinctrl`` controller with per-group child nodes) instead of the previous
+    single-node ``pinmux`` format.  Board and overlay files using the old format
+    must be converted.  The N32H7 GPIO binding now requires the ``ngpios``
+    property on each enabled GPIO controller.  See
+    :ref:`n32h787xib7_stb` and :ref:`n32h76x_stb` for the driver error and PM
+    semantics.
+
 Hardware Information
 ====================
 

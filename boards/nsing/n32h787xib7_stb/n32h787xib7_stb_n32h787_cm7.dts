@@ -7,8 +7,8 @@
 #include <nsing/n32h78x/n32h787.dtsi>
 
 / {
-	model = "N32H787XIB7-STB Cortex-M7";
 	compatible = "nsing,n32h787xib7-stb";
+	model = "N32H787XIB7-STB Cortex-M7";
 
 	chosen {
 		zephyr,sram = &sram0;
@@ -25,3 +25,10 @@
 	status = "okay";
 };
 
+&dcmu {
+	nsing,lock-channel = <3>;
+};
+
+&gpioa {
+	status = "okay";
+};

@@ -20,17 +20,15 @@ config WDT_N32_WWDG
 config WDT_N32H7_IWDG
 	bool "Nations N32H7 independent watchdog driver"
 	default y
-	depends on SOC_SERIES_N32H78X
 	depends on DT_HAS_NSING_N32H7_IWDG_ENABLED
 	depends on CLOCK_CONTROL
 	help
-	  Enable the multi-instance N32H78x IWDG driver.
+	  Enable the multi-instance N32H7 IWDG driver.
 
 config WDT_N32H7_WWDG
 	bool "Nations N32H7 window watchdog driver"
 	default y
-	depends on SOC_SERIES_N32H78X
 	depends on DT_HAS_NSING_N32H7_WWDG_ENABLED
 	depends on CLOCK_CONTROL
 	help
-	  Enable the multi-instance N32H78x WWDG driver.
+	  Enable the multi-instance N32H7 WWDG driver.

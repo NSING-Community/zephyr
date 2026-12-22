@@ -2,8 +2,6 @@
 
 zephyr_library()
 
-zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_N32H7 clock_n32h7.c)
-
 if(CONFIG_CLOCK_CONTROL_RENESAS_RZA2M_CPG)
   zephyr_library_sources(clock_control_renesas_rza2m_cpg.c)
   zephyr_library_sources(clock_control_renesas_rza2m_cpg_lld.c)
@@ -148,6 +146,7 @@ zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_MPFS_PLL clock_control_mpfs_pl
 zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_MSPM0 clock_control_mspm0.c)
 zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_MT8188_INFRA_AO clock_control_mt8188_infra_ao.c)
 zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_MT8188_INFRA_AO clock_control_mtk_common.c)
+zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_N32H7 clock_n32h7.c)
 zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_NPCM clock_control_npcm.c)
 zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_NPCX clock_control_npcx.c)
 zephyr_library_sources_ifdef(CONFIG_CLOCK_CONTROL_NRF clock_control_nrf.c)

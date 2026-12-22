@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  build_only: true
+  tags:
+    - drivers
+    - pinctrl
+tests:
+  drivers.pinctrl.build.n32h7:
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    depends_on:
+      - pinctrl
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_args: EXTRA_DTC_OVERLAY_FILE="n32h7.overlay"
+    extra_configs:
+      - CONFIG_PINCTRL_N32H7=y

@@ -1,0 +1,12 @@
+/*
+ * Copyright (c) 2026 Nations Technologies
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&iwdg1 {
+	compatible = "nsing,n32h7-iwdg";
+};
+
+&wwdg1 {
+	compatible = "nsing,n32h7-wwdg";
+};

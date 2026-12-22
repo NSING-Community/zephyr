@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+#
+# Hardware execution is performed by run_cm4_test.py; the Twister pytest
+# scenario below validates the runner CLI and quiet CM7 companion contract so
+# the hardware harness declaration stays discoverable in tests.yaml.
+
+tests:
+  drivers.gpio.nsing_n32h7_cm4.runner:
+    tags:
+      - drivers
+      - gpio
+      - hardware
+    build: false
+    timeout: 60
+    min_ram: 32
+    min_flash: 64
+    harness: pytest
+    platform_allow:
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim/native/64
+    required_applications:
+      - application: sample.basic.helloworld
+        path: $ZEPHYR_BASE/samples/hello_world
+        platform: native_sim/native/64
+    harness_config:
+      pytest_root:
+        - pytest/test_cm4_runner.py

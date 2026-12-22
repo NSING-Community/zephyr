@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Nations Technologies
+# SPDX-License-Identifier: Apache-2.0
+
+title: Nations N32H76x/N32H78x EXTI interrupt controller
+
+description: |
+  N32H76x/N32H78x external interrupt/event controller. The controller exposes
+  91 logical lines: 46 configurable lines (16 GPIO-bank lines plus 30
+  peripheral lines), 14 direct/DRC lines, and 31 reserved lines. On N32H78x
+  the CM7 and CM4 cores have independent interrupt masks, event masks and
+  pending registers, while trigger configuration, software interrupt and
+  AFIO source selection are shared.
+
+compatible: "nsing,n32h7-exti"
+include: [base.yaml, interrupt-controller.yaml]
+
+properties:
+  reg:
+    required: true
+    description: EXTI register block (IMASK/EMASK/PEND/RT_CFG/FT_CFG/...).
+  clocks:
+    required: true
+    description: Current-core EXTI clock gate in the RCC controller.
+  interrupts:
+    required: true
+    description: Seven NVIC vectors covering the EXTI line groups.
+  interrupt-names:
+    required: true
+    description: Names matching the seven line groups in interrupts.
+  num-lines:
+    type: int
+    required: true
+    description: Total number of logical EXTI lines (91 on N32H76x/N32H78x).
+  num-gpio-lines:
+    type: int
+    default: 16
+    description: |
+      Number of GPIO-bank configurable lines. Defaults to 16 because bank 0
+      carries one line per GPIO port pin (PA0..PK0 through PA15..PJ15) and
+      AFIO source selection encodes a 16-line bank.
+  line-ranges:
+    type: array
+    required: true
+    description: |
+      Pairs of (first-line, count) describing the seven EXTI interrupt
+      groups: <0 1>, <1 1>, <2 1>, <3 1>, <4 1>, <5 5>, <10 6>.
+  nsing,exti-filter-bypass:
+    type: boolean
+    description: |
+      Select the unfiltered EXTI input path by setting RMP_CFG bit 30.
+      Used by the filter_bypass test configuration.
+
+interrupt-cells:
+  - irq
+  - flags
+
+examples:
+  - |
+    exti: interrupt-controller@58000800 {
+        compatible = "nsing,n32h7-exti";
+        reg = <0x58000800 0x400>;
+        clocks = <&rcc N32H7_CLOCK_EXTI>;
+        interrupt-controller;
+        #interrupt-cells = <2>;
+        interrupts = <5 1>, <6 1>, <7 1>, <8 1>, <9 1>, <10 1>, <11 1>;
+        interrupt-names = "exti0", "exti1", "exti2", "exti3", "exti4",
+                          "exti9_5", "exti15_10";
+        num-lines = <91>;
+        num-gpio-lines = <16>;
+        line-ranges = <0 1>, <1 1>, <2 1>, <3 1>, <4 1>, <5 5>, <10 6>;
+    };

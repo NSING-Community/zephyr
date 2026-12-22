@@ -1,24 +1,109 @@
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
+title: Nations N32H76x/N32H78x pinctrl
+
 description: |
-  N32H7 pin control group
+  Nations N32H7 pin controller (AFIO + GPIOx electrical registers), shared by
+  the N32H76x single-core series and the N32H78x dual-core series (CM7 + CM4).
 
-  A state holds one pinmux cell per pin. Build the cell with N32H7_PINMUX()
-  from <zephyr/dt-bindings/pinctrl/n32h7-pinctrl.h>; for example
+  A pinctrl state references one or more child nodes of this controller.
+  Each child configures exactly one pin; "pinmux" is a single cell built
+  with N32H7_PINMUX() or N32H7_PINMUX_NO_AF() from
+  <zephyr/dt-bindings/pinctrl/n32h7-pinctrl.h>. A multi-cell pinmux is a
+  binding error (not silently truncated).
 
-      pinmux = <N32H7_PINMUX('A', 9, 7, N32H7_PIN_AF, N32H7_PULL_UP)>;
-
-  configures PA9 as alternate function 7 with a pull-up.  Use
-  N32H7_PINMUX_OD() instead for an open-drain output, as required by I2C:
-
-      pinmux = <N32H7_PINMUX_OD('B', 7, 4, N32H7_PIN_AF, N32H7_PULL_UP)>;
+  N32H7_PINMUX() sets bit30 (AF_EN), which asks the driver to write
+  AFL/AFH. Plain GPIO, analog, and output groups must use
+  N32H7_PINMUX_NO_AF() or the "nsing,no-af" property.
 
 compatible: "nsing,n32h7-pinctrl"
 
-include: base.yaml
+include: [base.yaml]
 
 properties:
-  pinmux:
-    type: array
+  reg:
     required: true
+    description: AFIO pin-controller register block (GPIOx + AFIO_CFG).
+  clocks:
+    required: true
+    description: |
+      Current-core AFIO clock gate (N32H7_CLOCK_AFIO alias in C: M7 AFIO ID on
+      N32H76x and N32H78x CM7, M4 AFIO ID on N32H78x CM4; AHB5EN2 bit3/bit2).
+      Checked against the driver's current-core AFIO alias at build time.
+
+child-binding:
+  description: Configuration of exactly one N32H7 pin.
+  include:
+    - name: pincfg-node.yaml
+      property-allowlist:
+        - bias-disable
+        - bias-high-impedance
+        - bias-pull-up
+        - bias-pull-down
+        - drive-open-drain
+        - drive-push-pull
+        - drive-strength
+        - drive-strength-microamp
+        - output-high
+        - output-low
+        - slew-rate
+  properties:
+    pinmux:
+      type: int
+      required: true
+      description: |
+        One N32H7_PINMUX() cell:
+          0..1 pull (00 none, 01 up, 10 down)
+          2..3 mode (0 input, 1 output, 2 AF, 3 analog)
+          4..7 AF number 0..15
+          8..15 pin 0..15
+          16..23 port 0..10 (A..K)
+          24 open drain
+          25 output high initial level
+          26 output initial level valid
+          30 write AFL/AFH (AF_EN)
+    drive-strength:
+      type: int
+      enum: [1, 2, 4, 5, 6, 8, 12]
+      description: |
+        Drive strength in mA. Legal sets: 3.3V {2,4,8,12}, 5V {1,2,4,6},
+        high-speed {1,2,4,5,8,12}. Other values: -EINVAL.
+    drive-strength-microamp:
+      type: int
+      enum: [1000, 2000, 4000, 5000, 6000, 8000, 12000]
+      description: |
+        Mutually exclusive with drive-strength; must match a discrete pad
+        setting exactly (no rounding).
+    slew-rate:
+      type: int
+      enum: [0, 1]
+      description: 0 = fast, 1 = slow; missing keeps the reset value.
+    nsing,hs-mode:
+      type: boolean
+      description: Enable HSEN and (unless nsing,hs-vref-disable) VREF_EN.
+    nsing,hs-vref-disable:
+      type: boolean
+      description: With nsing,hs-mode, keep HSEN but leave VREF_EN clear.
+    nsing,hs-mode-disable:
+      type: boolean
+      description: Explicitly clear HSEN and VREF_EN; exclusive with hs-mode.
+    nsing,analog-channel-c:
+      type: boolean
+      description: In analog mode also enable the _C channel (PA0/PA1/PC2/PC3).
+    nsing,analog-channel-disable:
+      type: boolean
+      description: In analog mode keep high-Z without enabling any ANAEN bit.
+    nsing,no-af:
+      type: boolean
+      description: Do not write AFL/AFH; invalid with mode 2 (AF).
+
+examples:
+  - |
+    &pinctrl {
+        uart4_tx_pc6: uart4-tx-pc6 {
+            pinmux = <N32H7_PINMUX(2, 6, 8, 2, 0)>;
+            drive-strength = <4>;
+            bias-pull-up;
+        };
+    };

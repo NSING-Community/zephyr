@@ -32,3 +32,27 @@ config N32_HSE_FREQ
 #   	depends on HAS_N32_FLASH_PREFETCH
 
 endif # SOC_FAMILY_NSING_N32
+
+if SOC_FAMILY_NSING_N32H7
+
+config N32H7_GPIO_AFIO_INIT_PRIORITY
+	int "N32H7 AFIO permanent gate init priority"
+	default 31
+	range 1 999
+	help
+	  Initialization priority of the shared N32H7 gpioport/AFIO layer.
+	  Must be after the clock driver and before GPIO/EXTI controllers.
+
+config N32H7_GPIO_POD_DIRECT_WRITE
+	bool "Use whole-word POD RMW fallback for output data (Q-D1)"
+	default n
+	help
+	  Select this fallback if on-board Q-D1 testing shows that the
+	  hardware PBSC/PBC single-bit writes do not take effect while a pin
+	  is in analog/reset state (PMODE=11).  In this mode configure_pin(),
+	  restore(), set_masked(), toggle_bits(), set_bits() and clear_bits()
+	  serialize on the global+port locks and update POD with a masked
+	  16-bit read-modify-write.  ISR set_bits/clear_bits may then return
+	  -EBUSY when the global lock is busy.
+
+endif # SOC_FAMILY_NSING_N32H7

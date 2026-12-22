@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 family:
-- name: nsing
+- name: nsing_n32
   series:
   - name: n32h78x
     socs:

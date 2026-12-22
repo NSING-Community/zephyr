@@ -1,8 +1,20 @@
+# Hardware runtime validation for the build_only scenarios below is provided
+# by run_hardware_tests.py (N32H78x: product, DCMU, IWDG reset, UART RX burst,
+# dual_core; N32H76x: h76_product, h76_iwdg_reset); pytest/test_uart_rx_burst.py
+# is the equivalent UART burst check and is validated by
+# drivers.gpio.nsing_n32h7_hw.runners.
+# Config mapping: cm7_product.conf/cm4_product.conf (product),
+# cm7_dcmu.conf/cm4_dcmu.conf (DCMU), iwdg_reset_test.conf/cm4_dual.conf
+# (IWDG reset), cm7_quiet.conf (quiet CM7 companion), cm7_recovery.conf
+# (recovery image), cm7_dual.conf/cm4_dual.conf (dual-core handshake),
+# h76_product.conf (N32H76x product), h76_product.conf + iwdg_reset_test.conf
+# (N32H76x IWDG reset).
+
 # Copyright (c) 2026 Nations Technologies
 # SPDX-License-Identifier: Apache-2.0
 
 sample:
-  name: N32H787 dual-core bring-up
+  name: N32H7 dual-core bring-up
 
 tests:
   sample.nsing.n32h7.bringup.sysbuild:
@@ -16,6 +28,28 @@ tests:
       - uart
       - watchdog
     timeout: 120
+
+  sample.nsing.n32h7.bringup.h76.single:
+    build_only: true
+    platform_allow:
+      - n32h76x_stb/n32h76x
+    extra_args: EXTRA_CONF_FILE=h76_product.conf
+    tags:
+      - gpio
+      - uart
+      - watchdog
+    timeout: 60
+
+  sample.nsing.n32h7.bringup.h76.iwdg_reset:
+    build_only: true
+    platform_allow:
+      - n32h76x_stb/n32h76x
+    extra_args: EXTRA_CONF_FILE="h76_product.conf;iwdg_reset_test.conf"
+    tags:
+      - gpio
+      - uart
+      - watchdog
+    timeout: 60
 
   sample.nsing.n32h7.bringup.cm7.product:
     build_only: true
@@ -39,16 +73,6 @@ tests:
       - watchdog
     timeout: 60
 
-  # Runs on hardware with --device-testing: the console USART must receive
-  # bursts longer than its eight-entry receive FIFO without dropping bytes.
-  sample.nsing.n32h7.bringup.cm4.rx_burst:
-    harness: pytest
-    platform_allow:
-      - n32h787xib7_stb/n32h787/cm4
-    extra_args: EXTRA_CONF_FILE=cm4_standalone.conf
-    tags:
-      - uart
-    timeout: 120
 
   sample.nsing.n32h7.bringup.cm7.dcmu:
     build_only: true
@@ -88,4 +112,77 @@ tests:
       - watchdog
     depends_on:
       - watchdog
+    timeout: 60
+
+  sample.nsing.n32h7.bringup.cm7.dual:
+    build_only: true
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_args: EXTRA_CONF_FILE="uart.conf;cm7_dual.conf"
+    tags:
+      - uart
+    timeout: 60
+
+  sample.nsing.n32h7.bringup.cm4.dual:
+    build_only: true
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm4
+    extra_args: EXTRA_CONF_FILE=cm4_dual.conf
+    tags:
+      - uart
+    timeout: 60
+
+  sample.nsing.n32h7.bringup.cm7.quiet:
+    build_only: true
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_args: EXTRA_CONF_FILE="uart.conf;cm7_product.conf;cm7_quiet.conf"
+    tags:
+      - gpio
+      - uart
+    timeout: 60
+
+  sample.nsing.n32h7.bringup.cm7.recovery:
+    build_only: true
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_args: EXTRA_CONF_FILE="uart.conf;cm7_recovery.conf"
+    tags:
+      - uart
+    timeout: 60
+
+  sample.nsing.n32h7.bringup.cm7.reset_inject:
+    build_only: true
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm7
+    extra_args: EXTRA_CONF_FILE="uart.conf;cm7_product.conf;cm7_reset_inject.conf"
+    tags:
+      - uart
+    timeout: 60
+
+  sample.nsing.n32h7.bringup.cm4.reset_inject:
+    build_only: true
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm4
+    extra_args: EXTRA_CONF_FILE="cm4_product.conf;cm4_reset_inject.conf"
+    tags:
+      - uart
+    timeout: 60
+
+  # Hardware UART RX burst pytest contract (requires a CM7 quiet companion
+  # and the CM4 console on /dev/ttyUSB0; executed with Twister device testing
+  # or run_hardware_tests.py --scenarios uart_burst).  Build-only here keeps
+  # the pytest source referenced and compiled in normal CI.
+  sample.nsing.n32h7.bringup.uart_rx_burst.pytest:
+    build_only: true
+    harness: pytest
+    platform_allow:
+      - n32h787xib7_stb/n32h787/cm4
+    extra_args: EXTRA_CONF_FILE=cm4_product.conf
+    harness_config:
+      pytest_root:
+        - pytest/test_uart_rx_burst.py
+    tags:
+      - uart
+      - hardware
     timeout: 60

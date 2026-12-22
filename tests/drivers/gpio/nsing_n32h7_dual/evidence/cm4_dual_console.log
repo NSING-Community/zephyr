@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Nations Technologies
+# Evidence captured 2026-12-22 on N32H787XIB7 STB
+# CM4 180s dual-core mixed-load stress console (29/29 PASS; elapsed_ms=180064)
+
+*** Booting Zephyr OS build 86df8efbcf5c ***
+Running TESTSUITE dual_n32h7_cm4
+===================================================================
+START - test_boot_d02_version_failfast
+ PASS - test_boot_d02_version_failfast in 0.077 seconds
+===================================================================
+START - test_client_exti_and_quiesce
+ PASS - test_client_exti_and_quiesce in 0.091 seconds
+===================================================================
+START - test_client_lock_and_gpio
+ PASS - test_client_lock_and_gpio in 0.645 seconds
+===================================================================
+START - test_client_ready_and_mbox
+ PASS - test_client_ready_and_mbox in 0.079 seconds
+===================================================================
+START - test_exti_d05_owner_reset_cleanup
+ PASS - test_exti_d05_owner_reset_cleanup in 0.086 seconds
+===================================================================
+START - test_exti_d08_isr_reconfigure
+ PASS - test_exti_d08_isr_reconfigure in 0.084 seconds
+===================================================================
+START - test_exti_d09_pend_dual
+ PASS - test_exti_d09_pend_dual in 0.099 seconds
+===================================================================
+START - test_gpio_d01_d06_exti_d03_d07_clk_d01_d02
+ PASS - test_gpio_d01_d06_exti_d03_d07_clk_d01_d02 in 4.843 seconds
+===================================================================
+START - test_gpio_d02_d04_t23_t25_data_and_isr
+ PASS - test_gpio_d02_d04_t23_t25_data_and_isr in 2.904 seconds
+===================================================================
+START - test_gpio_d03_exti_d01_shared_owner
+ PASS - test_gpio_d03_exti_d01_shared_owner in 0.099 seconds
+===================================================================
+START - test_gpio_d05_pin_t19_t20_exti_d02_d06
+ PASS - test_gpio_d05_pin_t19_t20_exti_d02_d06 in 2.391 seconds
+===================================================================
+START - test_lck_t03_t04_wait_and_release
+ PASS - test_lck_t03_t04_wait_and_release in 0.078 seconds
+===================================================================
+START - test_lck_t04_multi_thread_waiter
+ PASS - test_lck_t04_multi_thread_waiter in 0.099 seconds
+===================================================================
+START - test_lck_t05_t19_isr_try
+ PASS - test_lck_t05_t19_isr_try in 0.101 seconds
+===================================================================
+START - test_lck_t06_t08_t09_t10_stale_and_wrap
+ PASS - test_lck_t06_t08_t09_t10_stale_and_wrap in 0.088 seconds
+===================================================================
+START - test_lck_t07_client_timeout_cancel
+ PASS - test_lck_t07_client_timeout_cancel in 0.176 seconds
+===================================================================
+START - test_lck_t08_duplicate_req_release
+ PASS - test_lck_t08_duplicate_req_release in 0.095 seconds
+===================================================================
+START - test_lck_t08_gpif3_w1c
+ PASS - test_lck_t08_gpif3_w1c in 0.102 seconds
+===================================================================
+START - test_lck_t11_txq_backpressure
+ PASS - test_lck_t11_txq_backpressure in 0.212 seconds
+===================================================================
+START - test_lck_t12_peer_reset_held_100
+ PASS - test_lck_t12_peer_reset_held_100 in 0.768 seconds
+===================================================================
+START - test_lck_t12_t13_t15_t24_t25_reset_and_visibility
+ PASS - test_lck_t12_t13_t15_t24_t25_reset_and_visibility in 0.092 seconds
+===================================================================
+START - test_lck_t13_t15_t24_peer_reset_waiter
+ PASS - test_lck_t13_t15_t24_peer_reset_waiter in 0.100 seconds
+===================================================================
+START - test_lck_t16_mgr_suspended
+ PASS - test_lck_t16_mgr_suspended in 0.075 seconds
+===================================================================
+START - test_lck_t19_recursion
+ PASS - test_lck_t19_recursion in 0.061 seconds
+===================================================================
+START - test_lck_t20_long_stress
+CM4 stress elapsed_ms=180064 ops=4652 mbox_sent=291 mbox_busy=0 acq_delta=69782 max_wait=278970 try_ok=9273 try_busy=26758 try_err=0 max_try=34971 rx=558 stack=128/1472 err_ops=0x0 last_ret=0 to=0 proto=0 txwt=0
+ PASS - test_lck_t20_long_stress in 47.377 seconds
+===================================================================
+START - test_lck_t21_latency
+CM4 lock latency max=74534 avg=68380 cycles
+ PASS - test_lck_t21_latency in 0.234 seconds
+===================================================================
+START - test_lck_t22_t25_diag_and_shared
+ PASS - test_lck_t22_t25_diag_and_shared in 0.076 seconds
+===================================================================
+START - test_pm_d01_d02_d03_clk_d03_boot_d03
+ PASS - test_pm_d01_d02_d03_clk_d03_boot_d03 in 1.096 seconds
+===================================================================
+START - test_pm_d03_quiesce_suspended_clock
+ PASS - test_pm_d03_quiesce_suspended_clock in 0.082 seconds
+===================================================================
+TESTSUITE dual_n32h7_cm4 succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [dual_n32h7_cm4]: pass = 29, fail = 0, skip = 0, total = 29 duration = 62.310 seconds
+ - PASS - [dual_n32h7_cm4.test_boot_d02_version_failfast] duration = 0.077 seconds
+ - PASS - [dual_n32h7_cm4.test_client_exti_and_quiesce] duration = 0.091 seconds
+ - PASS - [dual_n32h7_cm4.test_client_lock_and_gpio] duration = 0.645 seconds
+ - PASS - [dual_n32h7_cm4.test_client_ready_and_mbox] duration = 0.079 seconds
+ - PASS - [dual_n32h7_cm4.test_exti_d05_owner_reset_cleanup] duration = 0.086 seconds
+ - PASS - [dual_n32h7_cm4.test_exti_d08_isr_reconfigure] duration = 0.084 seconds
+ - PASS - [dual_n32h7_cm4.test_exti_d09_pend_dual] duration = 0.099 seconds
+ - PASS - [dual_n32h7_cm4.test_gpio_d01_d06_exti_d03_d07_clk_d01_d02] duration = 4.843 seconds
+ - PASS - [dual_n32h7_cm4.test_gpio_d02_d04_t23_t25_data_and_isr] duration = 2.904 seconds
+ - PASS - [dual_n32h7_cm4.test_gpio_d03_exti_d01_shared_owner] duration = 0.099 seconds
+ - PASS - [dual_n32h7_cm4.test_gpio_d05_pin_t19_t20_exti_d02_d06] duration = 2.391 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t03_t04_wait_and_release] duration = 0.078 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t04_multi_thread_waiter] duration = 0.099 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t05_t19_isr_try] duration = 0.101 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t06_t08_t09_t10_stale_and_wrap] duration = 0.088 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t07_client_timeout_cancel] duration = 0.176 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t08_duplicate_req_release] duration = 0.095 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t08_gpif3_w1c] duration = 0.102 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t11_txq_backpressure] duration = 0.212 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t12_peer_reset_held_100] duration = 0.768 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t12_t13_t15_t24_t25_reset_and_visibility] duration = 0.092 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t13_t15_t24_peer_reset_waiter] duration = 0.100 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t16_mgr_suspended] duration = 0.075 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t19_recursion] duration = 0.061 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t20_long_stress] duration = 47.377 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t21_latency] duration = 0.234 seconds
+ - PASS - [dual_n32h7_cm4.test_lck_t22_t25_diag_and_shared] duration = 0.076 seconds
+ - PASS - [dual_n32h7_cm4.test_pm_d01_d02_d03_clk_d03_boot_d03] duration = 1.096 seconds
+ - PASS - [dual_n32h7_cm4.test_pm_d03_quiesce_suspended_clock] duration = 0.082 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL

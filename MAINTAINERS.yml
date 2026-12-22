@@ -4906,29 +4906,124 @@ NXP Platforms (S32):
   tests:
     - sample.boards.nxp_s32.netc
 
-Nations N32H78X Platforms:
+Nations N32H7 Platforms:
   status: maintained
   maintainers:
     - cai-jia123
   files:
     - boards/nsing/n32h787xib7_stb/
+    - boards/nsing/n32h76x_stb/
     - dts/arm/nsing/n32h78x/
+    - dts/arm/nsing/n32h76x/
     - dts/bindings/*/nsing,n32h7*
     - drivers/*/*n32h7*
     - include/zephyr/dt-bindings/clock/n32h7_clock.h
     - include/zephyr/dt-bindings/pinctrl/n32h7-pinctrl.h
+    - include/zephyr/drivers/interrupt_controller/*n32h7*
     - modules/hal_nsing/CMakeLists.txt
     - modules/hal_nsing/Kconfig
     - samples/nsing/n32h7/
+    - soc/nsing/nsing_n32/common/n32h7/
     - soc/nsing/nsing_n32/n32h78x/
+    - soc/nsing/nsing_n32/n32h76x/
+    - tests/drivers/gpio/nsing_n32h7/
+    - tests/drivers/gpio/nsing_n32h7_l3/
+    - tests/drivers/gpio/nsing_n32h7_no_exti/
+    - tests/drivers/gpio/nsing_n32h7_dual/
+    - tests/drivers/gpio/nsing_n32h7_static/
+    - tests/drivers/gpio/nsing_n32h7_cm4/
+    - tests/drivers/gpio/nsing_n32h7_int_min/
+    - tests/drivers/gpio/nsing_n32h7_keys/
+    - tests/drivers/gpio/gpio_*/boards/*n32h7*
+    - tests/drivers/gpio/gpio_enable_disable_interrupt/boards/*n32h7*
+    - tests/drivers/watchdog/wdt_basic_api/boards/*n32h7*
+    - tests/drivers/build_all/gpio/n32h7.overlay
+    - tests/drivers/build_all/gpio/tests.yaml
+    - tests/drivers/build_all/pinctrl/
+    - tests/drivers/build_all/clock_control/
+    - tests/drivers/build_all/mbox/n32h7.overlay
+    - tests/drivers/build_all/mbox/tests.yaml
+    - tests/drivers/build_all/uart/n32h7.overlay
+    - tests/drivers/build_all/uart/tests.yaml
+    - tests/drivers/build_all/watchdog/boards/*n32h7*
+    - tests/drivers/build_all/watchdog/tests.yaml
+    - tests/drivers/build_all/interrupt_controller/common/n32h7.overlay
+    - tests/drivers/build_all/interrupt_controller/common/tests.yaml
+    - tests/drivers/gpio/gpio_api_1pin/tests.yaml
+    - tests/drivers/gpio/gpio_basic_api/tests.yaml
+    - tests/drivers/gpio/gpio_get_direction/tests.yaml
+    - tests/drivers/gpio/gpio_hogs/tests.yaml
+    - tests/drivers/gpio/gpio_pin_range/tests.yaml
+    - tests/drivers/gpio/gpio_reserved_ranges/tests.yaml
+    - tests/drivers/gpio/gpio_enable_disable_interrupt/tests.yaml
+    - tests/drivers/watchdog/wdt_basic_api/tests.yaml
+    - tests/unit/nsing/n32h7_gpio_exti/
+    - tests/drivers/pinctrl/nsing_n32h7/
     - tests/drivers/uart/nsing/
+    - soc/nsing/nsing_n32/CMakeLists.txt
+    - soc/nsing/nsing_n32/Kconfig*
+    - soc/nsing/nsing_n32/soc.yml
   labels:
-    - "platform: Nations N32H78X"
+    - "platform: Nations N32H7"
   tests:
+    - drivers.gpio.nsing_n32h7
+    - drivers.gpio.nsing_n32h7_l3
+    - drivers.gpio.nsing_n32h7_no_exti
+    - drivers.gpio.nsing_n32h7_dual
+    - drivers.gpio.nsing_n32h7_dual.hw_runner
+    - drivers.gpio.nsing_n32h7_static
+    - drivers.gpio.nsing_n32h7_hw.runners
+    - drivers.gpio.nsing_n32h7_int_min
+    - drivers.gpio.nsing_n32h7_int_min.opt_min
+    - drivers.gpio.nsing_n32h7_keys
+    - drivers.gpio.nsing_n32h7_cm4.runner
+    - drivers.gpio.nsing_n32h7.filter_bypass
+    - drivers.gpio.nsing_n32h7.pod_direct
+    - drivers.gpio.nsing_n32h7.asserts
+    - drivers.gpio.nsing_n32h7.hogs
+    - drivers.gpio.nsing_n32h7.cm7_local
+    - drivers.gpio.nsing_n32h7.cm7_local_backend
+    - drivers.gpio.1pin.n32h7
+    - drivers.gpio.2pin.n32h7
+    - drivers.gpio.get_direction.n32h7
+    - drivers.gpio.hogs.n32h7
+    - drivers.gpio.pin_range.n32h7
+    - drivers.gpio.reserved_ranges.n32h7
+    - drivers.gpio.pin_range.userspace.n32h7
+    - drivers.gpio.enable_disable_interrupt.n32h7
+    - drivers.gpio.build.n32h7
+    - drivers.gpio.build.n32h7.minimal
+    - drivers.interrupt_controller.common.n32h7_exti.build
+    - drivers.pinctrl.build.n32h7
+    - drivers.clock_control.build.n32h7
+    - drivers.build_all.mbox.n32h7
+    - drivers.watchdog.build.n32h7
+    - drivers.uart.build.n32h7
+    - drivers.pinctrl.nsing_n32h7
+    - sample.nsing.n32h7.bringup.sysbuild
+    - sample.nsing.n32h7.bringup.h76.single
+    - sample.nsing.n32h7.bringup.h76.iwdg_reset
+    - sample.nsing.n32h7.bringup.cm7.product
+    - sample.nsing.n32h7.bringup.cm4.product
+    - sample.nsing.n32h7.bringup.cm7.dcmu
+    - sample.nsing.n32h7.bringup.cm4.dcmu
+    - sample.nsing.n32h7.bringup.cm7.iwdg_reset
+    - sample.nsing.n32h7.bringup.cm4.iwdg_reset
+    - sample.nsing.n32h7.bringup.cm7.dual
+    - sample.nsing.n32h7.bringup.cm4.dual
+    - sample.nsing.n32h7.bringup.cm7.quiet
+    - sample.nsing.n32h7.bringup.cm7.recovery
+    - sample.nsing.n32h7.bringup.cm7.reset_inject
+    - sample.nsing.n32h7.bringup.cm4.reset_inject
+    - sample.nsing.n32h7.bringup.uart_rx_burst.pytest
+    - sample.nsing.n32h7.dual_core
     - drivers.uart.nsing
     - drivers.watchdog.n32h7_iwdg_cm4
     - drivers.watchdog.n32h7_iwdg_cm7
     - drivers.watchdog.n32h7_wwdg
+    - drivers.watchdog.n32h7_wwdg_cm4
+    - unit.nsing.n32h7_gpio_exti
+    - unit.nsing.n32h7_gpio_exti.coverage
 
 Native_sim and POSIX arch:
   status: maintained
@@ -7668,6 +7763,15 @@ West:
     - modules/hal_nordic/
   labels:
     - "platform: nRF"
+
+"West project: hal_nsing":
+  status: maintained
+  maintainers:
+    - cai-jia123
+  files:
+    - modules/hal_nsing/
+  labels:
+    - "platform: Nations N32H7"
 
 "West project: hal_nuvoton":
   status: maintained

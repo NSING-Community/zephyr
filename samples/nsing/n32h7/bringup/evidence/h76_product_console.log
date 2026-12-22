@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Nations Technologies
+# Evidence captured 2026-12-22 on N32H765IIB7_STB V1.1
+# run_hardware_tests.py --scenarios h76_product --build (USART1 115200 8N1)
+# Host echo test: sent h76_product_echo_42\n; DUT echoed h76_product_echo_42
+
+*** Booting Zephyr OS build 86df8efbcf5c ***
+RCC_CTRLSTS=0x000008a7
+reset cause: IWDG1 WWDG1 CM7_SOFT POR PIN
+boot_stage=0x4e363203
+N32H7 CM7 bring-up: GPIOA=ready console=ready
+console: RX interrupt echo enabled
+GPIO config: PA2=0 PA3=0 PF10=0
+GPIO LED test: PA2/PA3/PF10
+h76_product_echo_42
+
+RESULT: PASS

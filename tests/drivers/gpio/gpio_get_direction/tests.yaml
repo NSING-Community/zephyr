@@ -11,3 +11,22 @@ tests:
       - neorv32/neorv32/minimalboot
       - neorv32/neorv32/up5kdemo
     filter: dt_enabled_alias_with_parent_compat("led0", "gpio-leds")
+
+  drivers.gpio.get_direction.n32h7:
+    tags:
+      - drivers
+      - gpio
+    depends_on:
+      - gpio
+    harness: ztest
+    timeout: 120
+    min_ram: 32
+    min_flash: 64
+    filter: dt_enabled_alias_with_parent_compat("led0", "gpio-leds")
+    platform_allow:
+      - n32h76x_stb/n32h76x
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4
+    integration_platforms:
+      - n32h787xib7_stb/n32h787/cm7
+      - n32h787xib7_stb/n32h787/cm4

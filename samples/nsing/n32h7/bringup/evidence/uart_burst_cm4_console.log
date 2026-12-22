@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Nations Technologies
+# Evidence captured 2026-12-22 on N32H787XIB7 STB
+# bringup UART burst CM4 console
+
+*** Booting Zephyr OS build 86df8efbcf5c ***
+RCC_CTRLSTS(saved)=0x00000000 current=0x00000000
+reset cause: UNKNOWN
+reset_count=1
+shared reset: CM4=0x00000000 CM7=0x00000005 gen=424
+N32H7 CM7 bring-up: GPIOA=ready console=ready
+console: RX interrupt echo enabled
+abcdefghi
+abcdefghijklmnop
+abcdefghijklmnopqrstuvwx
+abcdefghijklmnopqrstuvwxyzabcdef
+abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl
+abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx
+abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr

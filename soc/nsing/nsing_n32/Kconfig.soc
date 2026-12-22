@@ -17,3 +17,6 @@ config SOC_FAMILY
 
 # 递归加载所有系列的 Kconfig.soc（n32g45x/、n32h78x/…）
 rsource "*/Kconfig.soc"
+
+config SOC_FAMILY_NSING_N32H7
+	bool
